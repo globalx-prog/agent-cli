@@ -155,6 +155,10 @@
     "erinnere": {
       "description": "Durchsucht oder lädt das lokale Langzeit-Gedächtnis (MCP Memory) in den aktuellen Kontext",
       "template": "Nutze das MCP-Tool memory_search (oder memory_list, falls kein Suchbegriff angegeben wurde) für \"$ARGUMENTS\" und fasse alle relevanten gespeicherten Fakten zusammen."
+    },
+    "gehirn": {
+      "description": "Durchsucht das 3-stufige Obsidian-Gehirn (Ebene 3 hat 3.5x Priorität)",
+      "template": "Nutze das MCP-Tool brain_search aus obsidian-twin für \"$ARGUMENTS\" und fasse die Treffer unter Nennung der Gehirn-Ebene (1, 2 oder 3) und der [[WikiLinks]] zusammen."
     }
   },
   "mcp": {
@@ -191,6 +195,15 @@
       ],
       "enabled": true,
       "timeout": 15000
+    },
+    "obsidian-twin": {
+      "type": "local",
+      "command": [
+        "python3",
+        "/home/clemi/Projekte/LLM/digital-twin-memory/scripts/mcp_obsidian_twin.py"
+      ],
+      "enabled": true,
+      "timeout": 30000
     }
   }
 }

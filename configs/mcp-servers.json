@@ -20,6 +20,10 @@
       "command": "python3",
       "args": ["/home/clemi/Projekte/LLM/agent-cli/scripts/mcp_searxng_bridge.py"]
     },
+    "obsidian-twin": {
+      "command": "python3",
+      "args": ["/home/clemi/Projekte/LLM/digital-twin-memory/scripts/mcp_obsidian_twin.py"]
+    },
     "filesystem": {
       "command": "npx",
       "args": [
