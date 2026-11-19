@@ -112,7 +112,24 @@ Dadurch hast du auf deinem Laptop (und Handy) über die Nextcloud-Synchronisatio
 
 ## 🎯 4. 10 konkrete Use-Cases für OpenCode CLI & wie man sie optimal anwendet
 
-Hier sind die **10 wichtigsten Anwendungsfälle** aus deiner täglichen Praxis – jeweils mit dem optimalen Modus, Werkzeug und fertigem Prompt-Muster:
+### Schnellübersicht: Die 10 wichtigsten Use-Cases auf einen Blick
+
+| Nr. | Use-Case | Empfohlener Modus & Sidecar | Befehl / Vorgehen im `opencode`-Chat |
+| :---: | :--- | :--- | :--- |
+| **1** | **Neues Feature sauber planen & bauen** | Modus `1` (`64k Q8`) + Sidecar `7` (`:4097`) | Erst `/plan <Aufgabe>` (Read-Only 3-Punkte-Plan), danach `@coder Setze den Plan um` |
+| **2** | **Riesige Codebasis / lange Logs analysieren** | Modus `2` (`128k Speed`, 80,6 t/s) | `Lies alle Dateien in @ordner/ und analysiere...` (nutzt volle `131.072` Tokens Kontext) |
+| **3** | **TDD-Bugfixing bis alle Tests grün sind** | Modus `1` (`64k Q8`) + Sidecar `3` (`pytest`) | `@coder Schreibe einen Pytest-Test und behebe den Bug, bis pytest 0 Fehler meldet` |
+| **4** | **Aktuelle Doku / Fehlermeldung im Web suchen** | Jeder Modus (`SearXNG MCP`) | `/suche <Fehlermeldung oder Bibliothek>` -> danach `@coder Wende die Lösung an` |
+| **5** | **Lokale Web-App im echten Browser testen** | Modus `1`/`2` + optional Sidecar `5` | `/webtest http://127.0.0.1:4097 — Prüfe Navigation und Browser-Konsole auf Fehler` |
+| **6** | **Security-Audit & Docker/Firewall-Härtung** | Modus `5` (`70B Unzensiert`, Port 5002) | `/review Prüfe @docker-compose.yml auf Sicherheitslücken und Port-Exponierung` |
+| **7** | **Architektur-Regeln dauerhaft speichern** | Jeder Modus (`0 MB VRAM Memory`) | `/merke <Wichtige Regel/Port>` (Abruf jederzeit mit `/erinnere <Begriff>` oder `/gehirn`) |
+| **8** | **Risikofreies Refactoring ohne `main`-Gefahr** | Modus `1` + Sidecar `2` (`git diff`) | `@coder Arbeite im isolierten Worktree @agent-cli/projects/worktrees/coding/...` |
+| **9** | **Vier-Augen-Großprojekt (70B Plan -> Q8 Code -> 70B Audit)** | Modus `6` (`Multi-Model-Profi`) | `./agent-cli/scripts/multimodel_project_workflow.sh pipeline "<Aufgabe>"` |
+| **10** | **Nahtloser Handoff Schreibtisch -> Laptop / Handy** | Modus `7` (`Tmux`) / Port `4096` | Am PC starten -> unterwegs per Laptop-SSH oder Handy-Browser (`:4096`) fortsetzen |
+
+---
+
+Hier sind die **10 wichtigsten Anwendungsfälle** im Detail – jeweils mit dem optimalen Modus, Werkzeug und fertigem Prompt-Muster:
 
 ### Use-Case 1: Neues Feature oder Modul sauber planen & umsetzen (Plan-First-Pattern)
 * **Wann:** Du möchtest ein neues Skript, einen Service oder ein Feature bauen, ohne dass der Agent blind drauflos editiert.

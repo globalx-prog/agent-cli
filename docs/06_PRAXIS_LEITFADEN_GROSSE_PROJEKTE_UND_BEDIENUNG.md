@@ -195,10 +195,10 @@ flowchart TD
 
 ---
 
-## 🏗️ 3. Große Projekte umsetzen (32k / 64k Strategie & Multi-Model-Ablauf)
+## 🏗️ 3. Große Projekte umsetzen (32k / 64k / 128k Strategie & Multi-Model-Ablauf)
 
 ### A. Die 5 goldenen Regeln für große Repositories
-1. **Für große Kontexte Modus 2 (`qwen3-coder-speed` mit 64k!) wählen:** Weil `qwen3-coder-speed` (`Q4_K_M`) nur ~18,5 GB für die Gewichte braucht, stehen ihm volle **64.536 Tokens Kontextfenster** bei **80,6 t/s** zur Verfügung.
+1. **Für große Kontexte Modus 2 (`qwen3-coder-speed` mit 128k!) wählen:** Weil `qwen3-coder-speed` (`Q4_K_M`) nur ~18,5 GB für die Gewichte braucht, stehen ihm volle **131.072 Tokens (`128k`) Kontextfenster** bei **80,6 t/s** (~24,5 GB VRAM) zur Verfügung.
 2. **Subagenten isolieren den Kontext automatisch:** Jeder Aufruf von `@planner`, `@coder`, `@tester` oder `@reviewer` startet ein **eigenes, leeres Kontextfenster**. Liest der Subagent 15.000 Tokens an Dateien, werden diese nach seiner Antwort verworfen – dein Haupt-Chat erhält nur die kompakte Zusammenfassung.
 3. **`/init` & `AGENTS.md` nutzen:** Einmalig `/init` im Projekt ausführen. Die erzeugte `AGENTS.md` dient als permanente Architektur-Landkarte auf der SSD.
 4. **`PLAN.md` als externes Gedächtnis:** Lass `@planner` größere Aufgaben in eine `PLAN.md` mit Checkboxen (`- [ ] Modul 1`) schreiben.
@@ -233,7 +233,26 @@ Wenn du bei einem großen Projekt maximale Ergebnisqualität willst (statt 1 Mod
 
 ---
 
-## ⚖️ 4. Stärken vs. Verzicht (Zusammenfassung)
+## 🎯 5. Schnellübersicht: Die 10 wichtigsten Use-Cases für OpenCode CLI
+
+*(Ausführliche Copy-Paste-Prompts zu jedem Use-Case findest du in [`13_KOMPAKT_SPICKZETTEL_USE_CASES_UND_LAPTOP_REMOTE.md`](file:///home/clemi/Projekte/LLM/agent-cli/docs/13_KOMPAKT_SPICKZETTEL_USE_CASES_UND_LAPTOP_REMOTE.md#L113-L232))*
+
+| Nr. | Use-Case | Empfohlener Modus & Sidecar | Befehl / Vorgehen im `opencode`-Chat |
+| :---: | :--- | :--- | :--- |
+| **1** | **Neues Feature sauber planen & bauen** | Modus `1` (`64k Q8`) + Sidecar `7` (`:4097`) | Erst `/plan <Aufgabe>` (Read-Only 3-Punkte-Plan), danach `@coder Setze den Plan um` |
+| **2** | **Riesige Codebasis / lange Logs analysieren** | Modus `2` (`128k Speed`, 80,6 t/s) | `Lies alle Dateien in @ordner/ und analysiere...` (nutzt volle `131.072` Tokens Kontext) |
+| **3** | **TDD-Bugfixing bis alle Tests grün sind** | Modus `1` (`64k Q8`) + Sidecar `3` (`pytest`) | `@coder Schreibe einen Pytest-Test und behebe den Bug, bis pytest 0 Fehler meldet` |
+| **4** | **Aktuelle Doku / Fehlermeldung im Web suchen** | Jeder Modus (`SearXNG MCP`) | `/suche <Fehlermeldung oder Bibliothek>` -> danach `@coder Wende die Lösung an` |
+| **5** | **Lokale Web-App im echten Browser testen** | Modus `1`/`2` + optional Sidecar `5` | `/webtest http://127.0.0.1:4097 — Prüfe Navigation und Browser-Konsole auf Fehler` |
+| **6** | **Security-Audit & Docker/Firewall-Härtung** | Modus `5` (`70B Unzensiert`, Port 5002) | `/review Prüfe @docker-compose.yml auf Sicherheitslücken und Port-Exponierung` |
+| **7** | **Architektur-Regeln dauerhaft speichern** | Jeder Modus (`0 MB VRAM Memory`) | `/merke <Wichtige Regel/Port>` (Abruf jederzeit mit `/erinnere <Begriff>` oder `/gehirn`) |
+| **8** | **Risikofreies Refactoring ohne `main`-Gefahr** | Modus `1` + Sidecar `2` (`git diff`) | `@coder Arbeite im isolierten Worktree @agent-cli/projects/worktrees/coding/...` |
+| **9** | **Vier-Augen-Großprojekt (70B Plan -> Q8 Code -> 70B Audit)** | Modus `6` (`Multi-Model-Profi`) | `./agent-cli/scripts/multimodel_project_workflow.sh pipeline "<Aufgabe>"` |
+| **10** | **Nahtloser Handoff Schreibtisch -> Laptop / Handy** | Modus `7` (`Tmux`) / Port `4096` | Am PC starten -> unterwegs per Laptop-SSH oder Handy-Browser (`:4096`) fortsetzen |
+
+---
+
+## ⚖️ 6. Stärken vs. Verzicht (Zusammenfassung)
 
 ### ✅ Was ist richtig stark?
 * **100 % Datenschutz & Zero-Egress:** Kein Byte Quellcode oder `.env`-Secret verlässt dein System.
