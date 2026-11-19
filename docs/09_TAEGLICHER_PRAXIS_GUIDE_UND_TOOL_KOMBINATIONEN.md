@@ -60,7 +60,7 @@ flowchart TD
 
 ## 🔥 2. Die 5 stärksten Tool-Kombinationen (Power-Combos)
 
-Dein System besitzt **5 Säulen** (`agent-cli-setup`, `llm-optimierungen`, `ollama-zugriff`, `spracheingabe-setup`, `image-video-setup`). So kombinierst du sie mit maximaler Synergie:
+Dein System besitzt **5 Säulen** (`agent-cli`, `llm-optimierungen`, `ollama-zugriff`, `spracheingabe-setup`, `image-video-setup`). So kombinierst du sie mit maximaler Synergie:
 
 ### Power-Combo 1: „Voice-Driven Agentic Coding“ (`Super+V` Diktat + `OpenCode`)
 * **Warum diese Kombi genial ist:**
@@ -82,7 +82,7 @@ Dein System besitzt **5 Säulen** (`agent-cli-setup`, `llm-optimierungen`, `olla
      ```
   2. Öffne in VS Code das integrierte Terminal (`Strg + Ö` bzw. `` Ctrl + ` ``) und starte:
      ```bash
-     ./agent-cli-setup/scripts/start_agent_session.sh
+     ./agent-cli/scripts/start_agent_session.sh
      ```
   3. Wenn du eine Architektur-Datei oder `PLAN.md` offen hast, drücke in VS Code **`Strg + K` und danach `V`**: Rechts oben siehst du live die gerenderten Mermaid-Diagramme, links oben die farblichen Datei-Diffs und unten steuerst du den Agenten!
 
@@ -96,7 +96,7 @@ Dein System besitzt **5 Säulen** (`agent-cli-setup`, `llm-optimierungen`, `olla
   1. /suche FastAPI WebSocket reconnect pattern python 2026
   2. @coder Implementiere den WebSocket-Endpunkt im Coding-Worktree basierend auf den Suchergebnissen.
   3. /webtest http://127.0.0.1:8000
-  4. /review agent-cli-setup/projects/worktrees/coding/
+  4. /review agent-cli/projects/worktrees/coding/
   ```
 
 ---
@@ -105,7 +105,7 @@ Dein System besitzt **5 Säulen** (`agent-cli-setup`, `llm-optimierungen`, `olla
 * **Warum diese Kombi genial ist:**
   Wenn du in `image-video-setup` an Prompts, Python-Automatisierungsskripten (`run_flux2_ref2i.py`) oder Drehbüchern arbeitest, willst du schnell zwischen Coding-Agent und Bild/Video-Generierung wechseln:
   - **Leichter Parallelbetrieb:** Nutze **Modus 2 (`qwen3-coder-speed`)** – dieser lässt über **20 GB VRAM frei**.
-  - **Vor schweren Flux2- oder Wan2.1-Video-Renders:** Wähle im Launcher einfach **Taste `0` (`VRAM-Flush`)** oder führe `./agent-cli-setup/scripts/free_agent_vram.sh --all` aus – in 1 Sekunde sind alle 48 GB VRAM wieder zu 100 % frei für ComfyUI!
+  - **Vor schweren Flux2- oder Wan2.1-Video-Renders:** Wähle im Launcher einfach **Taste `0` (`VRAM-Flush`)** oder führe `./agent-cli/scripts/free_agent_vram.sh --all` aus – in 1 Sekunde sind alle 48 GB VRAM wieder zu 100 % frei für ComfyUI!
 
 ---
 
@@ -123,7 +123,7 @@ Dein System besitzt **5 Säulen** (`agent-cli-setup`, `llm-optimierungen`, `olla
 ### 🌅 Schritt 1: Morgen-Start (1 Befehl)
 Öffne ein Terminal (oder VS Code mit `code --disable-gpu`) und starte das Cockpit:
 ```bash
-cd /home/clemi/Projekte/LLM/agent-cli-setup
+cd /home/clemi/Projekte/LLM/agent-cli
 ./scripts/start_agent_session.sh
 ```
 * **Für 90 % aller Tage:** Drücke **`1`** (*Coding Quality 64k*) oder direkt **`7`** (*3-Pane Tmux Sidecar-Cockpit* mit Live-GPU & Live-Git-Diff).
@@ -165,7 +165,7 @@ git status -sb
 git add -A && git commit -m "feat: tagesfortschritt" && git push
 
 # 2. Optional: VRAM für den Ruhemodus (oder ComfyUI) freigeben & Lüfter auf Silent (200W) stellen:
-/home/clemi/Projekte/LLM/agent-cli-setup/scripts/free_agent_vram.sh --all
+/home/clemi/Projekte/LLM/agent-cli/scripts/free_agent_vram.sh --all
 /home/clemi/Projekte/LLM/scripts/set-gpu-mode-daily.sh
 ```
 

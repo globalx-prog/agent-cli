@@ -14,8 +14,8 @@ In `/etc/systemd/system/ollama.service` ist `OLLAMA_MAX_LOADED_MODELS=1` gesetzt
 Würden Hauptagent, `small_model` (für Chat-Titel) und `@planner` unterschiedliche Modelle verwenden, müsste die W7800 bei jedem Schritt 33–42 GB aus dem VRAM löschen und von der SSD neu einlesen (~12–18 Sekunden Pause pro Wechsel).
 
 ### Die Lösung in diesem Setup:
-1. In [`planner.md`](file:///home/clemi/Projekte/LLM/agent-cli-setup/configs/agents/planner.md), [`coder.md`](file:///home/clemi/Projekte/LLM/agent-cli-setup/configs/agents/coder.md), [`tester.md`](file:///home/clemi/Projekte/LLM/agent-cli-setup/configs/agents/tester.md) und [`reviewer.md`](file:///home/clemi/Projekte/LLM/agent-cli-setup/configs/agents/reviewer.md) ist **kein festes Modell** mehr hartcodiert – alle Spezial-Agenten **erben automatisch** das aktive Modus-Modell aus [`opencode.json`](file:///home/clemi/Projekte/LLM/agent-cli-setup/configs/opencode.json)!
-2. Wenn du in [`scripts/start_agent_session.sh`](file:///home/clemi/Projekte/LLM/agent-cli-setup/scripts/start_agent_session.sh) einen der **5 Modi** wählst, setzt das Startskript automatisch sowohl `"model"` als auch `"small_model"` auf dieses eine Modell und räumt vorab den anderen Port frei.
+1. In [`planner.md`](file:///home/clemi/Projekte/LLM/agent-cli/configs/agents/planner.md), [`coder.md`](file:///home/clemi/Projekte/LLM/agent-cli/configs/agents/coder.md), [`tester.md`](file:///home/clemi/Projekte/LLM/agent-cli/configs/agents/tester.md) und [`reviewer.md`](file:///home/clemi/Projekte/LLM/agent-cli/configs/agents/reviewer.md) ist **kein festes Modell** mehr hartcodiert – alle Spezial-Agenten **erben automatisch** das aktive Modus-Modell aus [`opencode.json`](file:///home/clemi/Projekte/LLM/agent-cli/configs/opencode.json)!
+2. Wenn du in [`scripts/start_agent_session.sh`](file:///home/clemi/Projekte/LLM/agent-cli/scripts/start_agent_session.sh) einen der **5 Modi** wählst, setzt das Startskript automatisch sowohl `"model"` als auch `"small_model"` auf dieses eine Modell und räumt vorab den anderen Port frei.
 3. **Ergebnis:** **0,0 Sekunden Wechselzeit** zwischen `Build`, `/plan`, `/review`, `/webtest`, `@planner`, `@coder`, `@tester` und `@reviewer`!
 
 ---
@@ -42,14 +42,14 @@ Dank `OLLAMA_KV_CACHE_TYPE=q4_0` (und `-ctk q4_0 -ctv q4_0` in `llama-speedup`) 
 ### A. Warum `qwen3-coder-speed` der Champion für große Kontexte (64k–96k) ist
 * **Gewichte belegen nur ~18,5 GB VRAM:** Während Q8-Modelle (33,5 GB) oder 70B-Modelle (40+ GB) den VRAM fast füllen, lässt `qwen3-coder-speed` (`Q4_K_M`) auf der 48 GB W7800 **über 25 GB VRAM frei für den KV-Cache (Kontextspeicher)**!
 * **Blitzschneller MoE-Prefill (1.573 t/s):** Weil pro Token nur 3,3B von 30,5B Parametern aktiv sind, liest es einen riesigen 64.000-Token-Kontext in wenigen Sekunden ein (während ein dichtes 70B-Modell dafür über 2 Minuten bräuchte).
-* **Automatisch auf 64k (`num_ctx 65536`) gepatcht:** Unser Skript [`scripts/fix_ollama_tool_templates.sh`](file:///home/clemi/Projekte/LLM/agent-cli-setup/scripts/fix_ollama_tool_templates.sh) konfiguriert `qwen3-coder-speed` automatisch mit **64k Kontext** und 16k Output-Tokens.
+* **Automatisch auf 64k (`num_ctx 65536`) gepatcht:** Unser Skript [`scripts/fix_ollama_tool_templates.sh`](file:///home/clemi/Projekte/LLM/agent-cli/scripts/fix_ollama_tool_templates.sh) konfiguriert `qwen3-coder-speed` automatisch mit **64k Kontext** und 16k Output-Tokens.
 
 ### B. `Qwen3-Next-80B` (`next80b-32k`) als zukünftige DeepSeek-R1-70B-Alternative
 * **Das Problem mit `deepseek-r1-70b-speed`:** Es basiert auf einem dichten (Dense) 70B-Modell (13,1 t/s) und erzeugt vor jedem Tool-Call lange `<think>`-Monologe, die den Kontext füllen und JSON-Tool-Calls verlangsamen.
 * **Der Vorteil von `Qwen3-Next-80B` (MoE-Architektur):**
   1. **80B-Wissensbasis bei MoE-Geschwindigkeit:** Kombiniert das tiefe Architektur-Wissen der 80B-Klasse mit deutlich weniger aktiven Parametern pro Token.
   2. **Sauberes, natives Tool-Calling:** Beherrscht das Qwen3-JSON-Tool-Format nativ ohne kaputte `<think>`-Schleifen.
-  3. Bereits in [`configs/opencode.json`](file:///home/clemi/Projekte/LLM/agent-cli-setup/configs/opencode.json) (`ollama/next80b-32k`) und in [`scripts/multimodel_project_workflow.sh`](file:///home/clemi/Projekte/LLM/agent-cli-setup/scripts/multimodel_project_workflow.sh) (`enable-next80b`) hinterlegt!
+  3. Bereits in [`configs/opencode.json`](file:///home/clemi/Projekte/LLM/agent-cli/configs/opencode.json) (`ollama/next80b-32k`) und in [`scripts/multimodel_project_workflow.sh`](file:///home/clemi/Projekte/LLM/agent-cli/scripts/multimodel_project_workflow.sh) (`enable-next80b`) hinterlegt!
 
 ---
 

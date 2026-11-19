@@ -9,7 +9,7 @@
 ## 🏛️ 1. Arbeitsbereich-Architektur
 
 ```text
-/home/clemi/Projekte/LLM/agent-cli-setup/
+/home/clemi/Projekte/LLM/agent-cli/
 ├── .git/                           ──► Haupt-Repository (Branch: main)
 │
 └── projects/
@@ -26,10 +26,10 @@ Jedes dieser Verzeichnisse ist ein eigenständiger Ordner auf deiner NVMe-SSD, t
 
 ## 🚀 2. Automatisierte Einrichtung der Worktrees
 
-Das Skript [`scripts/setup_worktrees.sh`](file:///home/clemi/Projekte/LLM/agent-cli-setup/scripts/setup_worktrees.sh) richtet die Struktur automatisch ein:
+Das Skript [`scripts/setup_worktrees.sh`](file:///home/clemi/Projekte/LLM/agent-cli/scripts/setup_worktrees.sh) richtet die Struktur automatisch ein:
 
 ```bash
-cd /home/clemi/Projekte/LLM/agent-cli-setup
+cd /home/clemi/Projekte/LLM/agent-cli
 ./scripts/setup_worktrees.sh
 ```
 

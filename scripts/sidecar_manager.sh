@@ -221,6 +221,7 @@ with open(p, 'w', encoding='utf-8') as f:
             stop_tmux_sidecar_pane "SC6_PLAN" "6: Live PLAN.md Checklisten-Monitor"
             ;;
         7|docs|mermaid)
+            curl -sf --noproxy '*' -m 1 http://127.0.0.1:4097/api/shutdown >/dev/null 2>&1 || true
             if [ -f "${PID_DIR}/sc7_docs.pid" ]; then
                 kill "$(cat "${PID_DIR}/sc7_docs.pid")" 2>/dev/null || true
                 rm -f "${PID_DIR}/sc7_docs.pid"

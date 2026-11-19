@@ -48,8 +48,8 @@
 
 #### Lücke B: Rich Generative UI & Sidecar-Viewer
 * **Problem:** Antigravity verfügt über interaktive IDE-Webview-Panels (z. B. Mol* für Biomoleküle, interaktive HTML-Widgets, gerenderte Mermaid-Charts direkt im Chat). OpenCode und Goose laufen primär im Terminal (TUI).
-* **Brücke / Lösung (8 modulare Sidecar-Erweiterungen — siehe [`docs/08_KOMPLETTHANDBUCH_WORKFLOWS_MODELLE_UND_ERWEITERUNGEN.md`](file:///home/clemi/Projekte/LLM/agent-cli-setup/docs/08_KOMPLETTHANDBUCH_WORKFLOWS_MODELLE_UND_ERWEITERUNGEN.md#L271-L345)):**  
-  1. **3-Pane Tmux-Sidecar-Cockpit (Modus 7 in [`start_agent_session.sh`](file:///home/clemi/Projekte/LLM/agent-cli-setup/scripts/start_agent_session.sh)):** Kombiniert OpenCode links mit dem **W7800-GPU/VRAM-Sidecar** rechts oben und dem **Live-Git-Worktree-Diff-Sidecar** rechts unten (0 MB VRAM-Verbrauch!).
+* **Brücke / Lösung (8 modulare Sidecar-Erweiterungen — siehe [`docs/08_KOMPLETTHANDBUCH_WORKFLOWS_MODELLE_UND_ERWEITERUNGEN.md`](file:///home/clemi/Projekte/LLM/agent-cli/docs/08_KOMPLETTHANDBUCH_WORKFLOWS_MODELLE_UND_ERWEITERUNGEN.md#L271-L345)):**  
+  1. **3-Pane Tmux-Sidecar-Cockpit (Modus 7 in [`start_agent_session.sh`](file:///home/clemi/Projekte/LLM/agent-cli/scripts/start_agent_session.sh)):** Kombiniert OpenCode links mit dem **W7800-GPU/VRAM-Sidecar** rechts oben und dem **Live-Git-Worktree-Diff-Sidecar** rechts unten (0 MB VRAM-Verbrauch!).
   2. **TDD-Pytest- & `PLAN.md`-Sidecars:** Zusätzliche Tmux-Panes zeigen live den Teststatus (`watch pytest`) und den Checkbox-Fortschritt in `PLAN.md`.
   3. **Playwright MCP (Headless oder sichtbares Browser-Sidecar):** Öffnet Webanwendungen im lokalen Chromium, klickt interaktiv und speichert Screenshots – oder zeigt ohne `--headless` alle Aktionen live im Browserfenster neben dem Terminal.
   4. **VS Code Side-by-Side Preview (`Strg+K V`) & Open WebUI (`Port 3000`):** Rendert Mermaid-Diagramme, Markdown-Artefakte und Live-Web-Apps (`Streamlit`/`FastAPI` Hot-Reload) in Echtzeit.
@@ -106,7 +106,7 @@ Gerade auf deiner **AMD Radeon PRO W7800 (48 GB VRAM)** gibt es dabei gravierend
 4. **Unabhängig von Bildschirmgröße & Verbindung (Laptop, Zug, Smartphone):**
    Dank `tmux` und `opencode web` (`Port 4096`) kannst du einen 4-Phasen-Großprojekt-Lauf am PC starten, im Wohnzimmer am Handy kontrollieren und am Laptop fortsetzen.
 5. **Skript- & Pipeline-Automatisierung:**
-   Die CLI lässt sich direkt in Bash-Pipelines ([`multimodel_project_workflow.sh`](file:///home/clemi/Projekte/LLM/agent-cli-setup/scripts/multimodel_project_workflow.sh)), Cronjobs oder Git-Hooks einbinden.
+   Die CLI lässt sich direkt in Bash-Pipelines ([`multimodel_project_workflow.sh`](file:///home/clemi/Projekte/LLM/agent-cli/scripts/multimodel_project_workflow.sh)), Cronjobs oder Git-Hooks einbinden.
 
 ---
 
@@ -140,7 +140,7 @@ Gerade auf deiner **AMD Radeon PRO W7800 (48 GB VRAM)** gibt es dabei gravierend
 | 3. DER PROFI-HYBRID (VS Code + OpenCode CLI im unteren Terminal-Panel)            |
 |    -> Du öffnest dein Projekt in VS Code (am besten mit 'code --disable-gpu'      |
 |       oder per Remote-SSH vom Laptop) und startest unten im VS-Code-Terminal      |
-|       './agent-cli-setup/scripts/start_agent_session.sh'.                         |
+|       './agent-cli/scripts/start_agent_session.sh'.                         |
 |    -> Unten arbeitet der schnelle Multi-Agent, oben siehst du in Echtzeit die     |
 |       geänderten Dateien, den Verzeichnisbaum und die farblichen Git-Diffs!       |
 +-----------------------------------------------------------------------------------+

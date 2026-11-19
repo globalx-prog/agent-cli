@@ -70,7 +70,7 @@ flowchart TD
 flowchart LR
     ROOT(("🧠 LLM-Ökosystem<br/>clemi-pc (W7800 48GB)"))
 
-    ROOT --> A["🤖 Agentic Coding<br/>(agent-cli-setup)"]
+    ROOT --> A["🤖 Agentic Coding<br/>(agent-cli)"]
     ROOT --> B["⚙️ LLM-Tuning & Speedup<br/>(llm-optimierungen)"]
     ROOT --> C["🌐 Web & Remote-Zugriff<br/>(ollama-zugriff)"]
     ROOT --> D["🎨 Bild, Video & Voice<br/>(image-video / spracheingabe)"]
@@ -109,7 +109,7 @@ flowchart LR
 
 ---
 
-### Säule A: Agenten, Modi & Workflows ([`agent-cli-setup/`](file:///home/clemi/Projekte/LLM/agent-cli-setup/README.md))
+### Säule A: Agenten, Modi & Workflows ([`agent-cli/`](file:///home/clemi/Projekte/LLM/agent-cli/README.md))
 
 | Tool / Funktion | Status | Kurzbeschreibung & Leistung | Startbefehl / Ort |
 | :--- | :---: | :--- | :--- |
@@ -120,7 +120,7 @@ flowchart LR
 | **Modus 5: 70B Unzensiert (`32k`)** | 🟢 **LIVE** | `llama3.3-70b-abliterated-speculative`, **30,0 t/s**, Security/Red-Team | `./scripts/start_agent_session.sh` -> `5` |
 | **Modus 6: Multi-Model-Profi** | 🟢 **LIVE** | `@planner`=70B, Hauptagent=128k Speed, `@coder`=Q8, `@reviewer`=70B | `./scripts/multimodel_project_workflow.sh` |
 | **Vollautomatische 4-Stufen-Pipeline** | 🟢 **LIVE** | Führt Plan (70B) -> Code (Q8) -> Test (Speed) -> Review (70B) in Reihe aus | `./scripts/multimodel_project_workflow.sh pipeline "..."` |
-| **Isolierte Git-Worktrees** | 🟢 **LIVE** | Getrennte Ordner `coding/`, `testing/`, `review/` gegen Datei-Konflikte | `./agent-cli-setup/scripts/setup_worktrees.sh` |
+| **Isolierte Git-Worktrees** | 🟢 **LIVE** | Getrennte Ordner `coding/`, `testing/`, `review/` gegen Datei-Konflikte | `./agent-cli/scripts/setup_worktrees.sh` |
 | **Goose CLI Orchestrator** | 🟢 **LIVE** | Zweite Agenten-Runtime für automatisierte Recipes (`goose-config.yaml`) | `./scripts/start_agent_session.sh` -> `8` |
 | **Next-80B Architekten-Profil** | 📦 **BEREIT** | Schaltet `@planner` & `@reviewer` auf `qwen3-next-80b` (80B MoE) um | `./scripts/multimodel_project_workflow.sh enable-next80b` |
 
@@ -130,7 +130,7 @@ flowchart LR
 
 | Tool / Funktion | Status | Kurzbeschreibung & Nutzen | Befehl im Chat / Terminal |
 | :--- | :---: | :--- | :--- |
-| **Passives Auto-Gedächtnis (`MEMORY.md`)** | 🟢 **LIVE** | Lädt die 10 Goldenen Systemregeln automatisch bei jedem OpenCode-Start | Automatisch via [`configs/opencode.json`](file:///home/clemi/Projekte/LLM/agent-cli-setup/configs/opencode.json) |
+| **Passives Auto-Gedächtnis (`MEMORY.md`)** | 🟢 **LIVE** | Lädt die 10 Goldenen Systemregeln automatisch bei jedem OpenCode-Start | Automatisch via [`configs/opencode.json`](file:///home/clemi/Projekte/LLM/agent-cli/configs/opencode.json) |
 | **Aktives MCP-Gedächtnis (`local-memory`)** | 🟢 **LIVE** | Speichert & durchsucht Fakten persistent in SQLite (`agent_memory.db`) + Markdown | Chat: `/merke ...` & `/erinnere ...`<br/>CLI: [`./scripts/memory.sh`](file:///home/clemi/Projekte/LLM/scripts/memory.sh) |
 | **Private Websuche (`local-searxng` MCP)** | 🟢 **LIVE** | Anonyme Echtzeit-Websuche über deinen lokalen SearXNG-Container (`Port 8081`) | Chat: `/suche ...`<br/>CLI: [`./scripts/suche.sh "..."`](file:///home/clemi/Projekte/LLM/scripts/suche.sh) |
 | **Browser-Automation (`playwright` MCP)** | 🟢 **LIVE** | Steuert echtes Chromium zum Prüfen von Web-UIs, DOM & Formularen | Chat: `/webtest http://...` |
@@ -139,7 +139,7 @@ flowchart LR
 
 ---
 
-### Säule C: Die 8 Begleit-Sidecars ([`scripts/sidecar_manager.sh`](file:///home/clemi/Projekte/LLM/agent-cli-setup/scripts/sidecar_manager.sh))
+### Säule C: Die 8 Begleit-Sidecars ([`scripts/sidecar_manager.sh`](file:///home/clemi/Projekte/LLM/agent-cli/scripts/sidecar_manager.sh))
 
 Alle 8 Sidecars sind **🟢 LIVE** implementiert und lassen sich einzeln mit `./scripts/sidecar_manager.sh <1..8> {on|off|toggle}` schalten:
 
@@ -166,10 +166,10 @@ Alle 8 Sidecars sind **🟢 LIVE** implementiert und lassen sich einzeln mit `./
 | :--- | :---: | :--- | :--- |
 | **W7800 230W Performance-Boost** | 🟢 **LIVE** | Hebt Power-Limit auf 230W + Lüfter auf 65% (**-24 °C GPU-Hotspot!**) | [`./scripts/set-gpu-mode-performance.sh`](file:///home/clemi/Projekte/LLM/scripts/set-gpu-mode-performance.sh) |
 | **W7800 200W Daily-Silent-Modus** | 🟢 **LIVE** | Flüsterleiser Alltagsbetrieb mit automatischer Lüfterkurve | [`./scripts/set-gpu-mode-daily.sh`](file:///home/clemi/Projekte/LLM/scripts/set-gpu-mode-daily.sh) |
-| **Gezielter VRAM-Flush** | 🟢 **LIVE** | Entlädt wahlweise nur Ollama, nur Port 5002 oder alle GPU-Prozesse | [`./agent-cli-setup/scripts/free_agent_vram.sh`](file:///home/clemi/Projekte/LLM/agent-cli-setup/scripts/free_agent_vram.sh) |
+| **Gezielter VRAM-Flush** | 🟢 **LIVE** | Entlädt wahlweise nur Ollama, nur Port 5002 oder alle GPU-Prozesse | [`./agent-cli/scripts/free_agent_vram.sh`](file:///home/clemi/Projekte/LLM/agent-cli/scripts/free_agent_vram.sh) |
 | **ROCm-sicheres Swap-Management** | 🟢 **LIVE** | 36 GB NVMe-Swap + `sudo clearswap` ohne ROCm-Speicher-Deadlock | `sudo clearswap` |
 | **Globale Git-Sicherheits-Hooks** | 🟢 **LIVE** | Blockiert GGUF/Großdateien (>2 MB), geleakte Keys & prüft Commit-Format | [`./llm-optimierungen/scripts/setup-global-hooks.sh`](file:///home/clemi/Projekte/LLM/llm-optimierungen/scripts/setup-global-hooks.sh) |
-| **Remote-Zugriff (Handy & Laptop)** | 🟢 **LIVE** | Persistenter SSH-Server (`Port 22`) + OpenCode Web-App (`Port 4096`) via Tailscale | [`./agent-cli-setup/scripts/remote_agent.sh`](file:///home/clemi/Projekte/LLM/agent-cli-setup/scripts/remote_agent.sh) |
+| **Remote-Zugriff (Handy & Laptop)** | 🟢 **LIVE** | Persistenter SSH-Server (`Port 22`) + OpenCode Web-App (`Port 4096`) via Tailscale | [`./agent-cli/scripts/remote_agent.sh`](file:///home/clemi/Projekte/LLM/agent-cli/scripts/remote_agent.sh) |
 | **ComfyUI Bild- & Video-Studio** | 🟢 **LIVE** | Lokale Bild-/Videogenerierung auf Port `8188` (ROCm nativ) | [`./image-video-setup/scripts/start_comfyui.sh`](file:///home/clemi/Projekte/LLM/image-video-setup/scripts/start_comfyui.sh) |
 | **Lokaler Voice-Stack (Whisper + Piper)** | 📦 **BEREIT** | CPU-Spracheingabe (`Port 8000`, **0 MB VRAM**) + Sprachausgabe (`Port 10200`) + Wayland-Diktat | [`llm-optimierungen/spracheingabe-setup/`](file:///home/clemi/Projekte/LLM/llm-optimierungen/spracheingabe-setup/README.md) |
 
@@ -185,7 +185,7 @@ flowchart TD
     NEXT --> E1["1. Lokaler Voice-Stack aktivieren<br/>(Whisper CPU Port 8000 + Super+V Diktat in VS Code)"]
     NEXT --> E2["2. Lokales Dokumenten-RAG (PDF/Docs MCP)<br/>(CPU-Embeddings + SQLite-Vec für Handbücher & Bücher)"]
     NEXT --> E3["3. Automatisiertes Nightly-Review / Test-Cron<br/>(Goose Recipe prüft nachts Git-Branches mit DeepSeek 70B)"]
-    NEXT --> E4["4. GitHub / Gitea Remote-Backup Komplettierung<br/>(Repo agent-cli-setup auf GitHub oder eigenem NAS-Gitea sichern)"]
+    NEXT --> E4["4. GitHub / Gitea Remote-Backup Komplettierung<br/>(Repo agent-cli auf GitHub oder eigenem NAS-Gitea sichern)"]
     NEXT --> E5["5. CrowdSec / Firewall-Härtung<br/>(Intrusion Detection für den Cloudflare-Tunnel)"]
 ```
 
@@ -194,7 +194,7 @@ flowchart TD
 | **1** | **🎙️ Voice-Stack live starten (`whisper-stt` + `Super+V`)** | **2 Min.** *(schon fertig im Repo!)* | Lange Architektur-Prompts in VS Code oder Terminal einfach per Mikrofon einsprechen (0 MB VRAM, da CPU INT8). |
 | **2** | **📚 Lokales PDF- & Code-Wissensdatenbank-MCP (CPU-RAG)** | ~15 Min. | Eigene Fachbücher, PDFs und API-Spezifikationen lokal indizieren und per `/wissen <Frage>` durchsuchen (auf CPU, ohne Modell-Entladen). |
 | **3** | **🌙 Nächtlicher Qualitäts- & Security-Lauf (Goose Cron)** | ~10 Min. | Ein Goose-Recipe lässt nachts um 03:00 Uhr `deepseek-r1-70b` oder `qwen2.5-72b` über neue Commits laufen und legt morgens einen Audit-Bericht in Sidecar 7 (`Port 4097`) ab. |
-| **4** | **☁️ GitHub / NAS-Git-Sync für `agent-cli-setup`** | **1 Min.** | Sobald das leere Repo `globalx-prog/agent-cli-setup` auf GitHub angelegt ist: `git push -u origin main`. |
+| **4** | **☁️ GitHub / NAS-Git-Sync für `agent-cli`** | **1 Min.** | Sobald das leere Repo `globalx-prog/agent-cli` auf GitHub angelegt ist: `git push -u origin main`. |
 | **5** | **🐳 Sandbox-Container für Code-Ausführung (`Docker-Exec MCP`)** | ~15 Min. | Lässt `@tester` riskante oder unbekannte Skripte in einem Wegwerf-Docker-Container statt direkt auf dem Host ausführen. |
 
 ---
@@ -220,7 +220,7 @@ flowchart TD
 
 ```bash
 # 1. Haupt-Cockpit starten (Modi 1-6, Tmux-Studio, Sidecars, GPU-Power, VRAM-Flush):
-/home/clemi/Projekte/LLM/agent-cli-setup/scripts/start_agent_session.sh
+/home/clemi/Projekte/LLM/agent-cli/scripts/start_agent_session.sh
 
 # 2. Alle 8 Sidecars verwalten (Interaktives Menü oder Direktbefehl):
 /home/clemi/Projekte/LLM/scripts/sidecar_manager.sh
@@ -234,6 +234,6 @@ flowchart TD
 /home/clemi/Projekte/LLM/scripts/suche.sh "Suchbegriff"
 
 # 5. Kompletten System-, GPU-, Temperatur- & Port-Status prüfen:
-/home/clemi/Projekte/LLM/agent-cli-setup/scripts/status.sh
+/home/clemi/Projekte/LLM/agent-cli/scripts/status.sh
 ```
 

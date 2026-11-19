@@ -49,7 +49,7 @@ def sync_markdown(conn: sqlite3.Connection) -> None:
     lines = [
         "# 🧠 Lokales Agenten-Langzeitgedächtnis (`MEMORY.md`)",
         "",
-        "> Automatisch synchronisiert durch [`scripts/mcp_memory_bridge.py`](file:///home/clemi/Projekte/LLM/agent-cli-setup/scripts/mcp_memory_bridge.py).  ",
+        "> Automatisch synchronisiert durch [`scripts/mcp_memory_bridge.py`](file:///home/clemi/Projekte/LLM/agent-cli/scripts/mcp_memory_bridge.py).  ",
         "> **VRAM-Verbrauch:** `0 MB` (SQLite + Markdown). Verfügbar in OpenCode via `/merke`, `/erinnere` und MCP-Tools.",
         "",
         "| Schlüssel (`key`) | Kategorie | Projekt | Inhalt / Fakt | Aktualisiert |",
@@ -87,14 +87,14 @@ def seed_defaults(force: bool = False) -> None:
             (
                 "single-model-regel",
                 "architektur",
-                "agent-cli-setup",
+                "agent-cli",
                 "In Single-Model-Modi (1-5) nutzen Hauptagent, small_model und Subagents exakt dasselbe Modell für 0x VRAM-Reload.",
                 now,
             ),
             (
                 "kontext-matrix",
                 "architektur",
-                "agent-cli-setup",
+                "agent-cli",
                 "Maximierte 100%-VRAM Default-Kontexte: Modus 1 (qwen3-coder-quality Q8) = 64k | Modus 2 (qwen3-coder-speed Q4) = 128k | Modus 3 (qwen3.8-35b-distill Q6) = 96k | Modus 4/5 (70B/72B Speculative) = 32k.",
                 now,
             ),
@@ -122,7 +122,7 @@ def seed_defaults(force: bool = False) -> None:
             (
                 "worktree-isolation",
                 "workflow",
-                "agent-cli-setup",
+                "agent-cli",
                 "Isolierte Git-Worktrees unter projects/worktrees/: coding/ (Branch agent/coding), testing/ (Branch agent/testing), review/ (Branch agent/review).",
                 now,
             ),
@@ -136,7 +136,7 @@ def seed_defaults(force: bool = False) -> None:
             (
                 "sidecar-steuerung",
                 "workflow",
-                "agent-cli-setup",
+                "agent-cli",
                 "Alle 8 Sidecars (1:gpu, 2:git, 3:test, 4:speed, 5:browser, 6:plan, 7:docs, 8:app) werden über ./scripts/sidecar_manager.sh <1..8> {on|off|toggle} gesteuert.",
                 now,
             ),

@@ -14,7 +14,7 @@ flowchart TD
     P1["Phase 1: Hardware-, Swap- & OOM-Schutz<br/>(llm-optimierungen: 36G Swap, 56G Limit, Lüfter/Watt, Git-Hooks)"]
     P2["Phase 2: LLM-Inferenz & Speculative Decoding<br/>(Ollama Modelfiles 64k/96k/128k + llama-speedup Port 5002)"]
     P3["Phase 3: Docker ai-network, SearXNG & Open WebUI<br/>(ollama-zugriff: SearXNG Port 8081, Open WebUI Port 3000, Cloudflare)"]
-    P4["Phase 4: Multi-Agent-CLI, Gedächtnis & 8 Sidecars<br/>(agent-cli-setup: OpenCode, Goose, Playwright, Memory, Worktrees, Port 4096)"]
+    P4["Phase 4: Multi-Agent-CLI, Gedächtnis & 8 Sidecars<br/>(agent-cli: OpenCode, Goose, Playwright, Memory, Worktrees, Port 4096)"]
     P5["Phase 5: Lokaler Voice-Stack (On-Demand)<br/>(spracheingabe-setup: Whisper CPU Port 8000, Piper TTS, Wayland-Diktat)"]
     P6["Phase 6: Bild- & Video-Studio (On-Demand)<br/>(image-video-setup: ComfyUI ROCm Port 8188, Flux.1, Wan2.1/2.2)"]
 
@@ -47,7 +47,7 @@ curl -fsSL https://ollama.com/install.sh | sh
 ```
 * **Weiterführende Detail-Doku:**
   * [Docker nativ ohne Desktop installieren (`ollama-zugriff/docs/DOCKER_NATIV_OHNE_DESKTOP_LEITFADEN.md`)](file:///home/clemi/Projekte/LLM/ollama-zugriff/docs/DOCKER_NATIV_OHNE_DESKTOP_LEITFADEN.md)
-  * [Tailscale & Cloudflare Sicherheitsarchitektur (`agent-cli-setup/docs/04_NETZWERK_TAILSCALE_CLOUDFLARE_DATENSCHUTZ.md`)](file:///home/clemi/Projekte/LLM/agent-cli-setup/docs/04_NETZWERK_TAILSCALE_CLOUDFLARE_DATENSCHUTZ.md)
+  * [Tailscale & Cloudflare Sicherheitsarchitektur (`agent-cli/docs/04_NETZWERK_TAILSCALE_CLOUDFLARE_DATENSCHUTZ.md`)](file:///home/clemi/Projekte/LLM/agent-cli/docs/04_NETZWERK_TAILSCALE_CLOUDFLARE_DATENSCHUTZ.md)
 
 ### 2. Workspace `/home/clemi/Projekte/LLM` anlegen & Repositories klonen
 ```bash
@@ -58,7 +58,7 @@ cd /home/clemi/Projekte/LLM
 git clone git@github.com:globalx-prog/llm-optimierungen.git
 git clone git@github.com:globalx-prog/ollama-zugriff.git
 git clone git@github.com:globalx-prog/image-video-setup.git
-git clone git@github.com:globalx-prog/agent-cli-setup.git
+git clone git@github.com:globalx-prog/agent-cli.git
 ```
 
 ---
@@ -111,7 +111,7 @@ ollama create qwen3.8-35b-distill -f Modelfile.distill35b
 ollama create deepseek-r1-70b-speed -f Modelfile.deepseek-r1-70b-speed
 
 # 3. Qwen3 Multi-Turn Tool-Call Template & maximierte Kontexte (64k/96k/128k) patchen:
-/home/clemi/Projekte/LLM/agent-cli-setup/scripts/fix_ollama_tool_templates.sh
+/home/clemi/Projekte/LLM/agent-cli/scripts/fix_ollama_tool_templates.sh
 
 # 4. Speculative Decoding Stack (Port 5002) vorbereiten & starten:
 cd /home/clemi/Projekte/LLM/llm-optimierungen/llm-speedup
@@ -155,13 +155,13 @@ cd /home/clemi/Projekte/LLM/ollama-zugriff
 
 ---
 
-## 🤖 Phase 4: Multi-Agent-CLI, Lokales Gedächtnis, 8 Sidecars & Handy-Autostart (`agent-cli-setup`)
+## 🤖 Phase 4: Multi-Agent-CLI, Lokales Gedächtnis, 8 Sidecars & Handy-Autostart (`agent-cli`)
 
 > **Ziel:** Installiert `OpenCode` und `Goose`, richtet den Headless-Browser (`Playwright MCP`), die lokale `SearXNG`-Brücke und das **0-MB-VRAM Langzeit-Gedächtnis (`MEMORY.md` + `agent_memory.db`)** ein, initialisiert die **3 isolierten Git-Worktrees** und aktiviert den **Handy-Webserver (`Port 4096`)** beim Systemstart.
 
 ### Auszuführende Setup-Skripte:
 ```bash
-cd /home/clemi/Projekte/LLM/agent-cli-setup
+cd /home/clemi/Projekte/LLM/agent-cli
 
 # 1. OpenCode CLI & Goose CLI installieren + PATH dauerhaft in ~/.bashrc verankern:
 ./setup/01-install-cli-tools.sh
@@ -186,16 +186,16 @@ cd /home/clemi/Projekte/LLM/agent-cli-setup
 ./scripts/status.sh
 ```
 
-### Weiterführende Detail-Dokumentation in [`agent-cli-setup/`](file:///home/clemi/Projekte/LLM/agent-cli-setup/README.md):
-* **README & Modus-Matrix (Modi 1–6):** [`agent-cli-setup/README.md`](file:///home/clemi/Projekte/LLM/agent-cli-setup/README.md)
-* **01 — Architektur & Tool-Interaktion:** [`agent-cli-setup/docs/01_ARCHITEKTUR_UND_TOOL_INTERAKTION.md`](file:///home/clemi/Projekte/LLM/agent-cli-setup/docs/01_ARCHITEKTUR_UND_TOOL_INTERAKTION.md)
-* **02 — Hardware & VRAM-Strategie (W7800):** [`agent-cli-setup/docs/02_HARDWARE_UND_VRAM_STRATEGIE_W7800.md`](file:///home/clemi/Projekte/LLM/agent-cli-setup/docs/02_HARDWARE_UND_VRAM_STRATEGIE_W7800.md)
-* **03 — Vergleich Antigravity vs. Local Stack:** [`agent-cli-setup/docs/03_VERGLEICH_ANTIGRAVITY_VS_LOCAL_STACK.md`](file:///home/clemi/Projekte/LLM/agent-cli-setup/docs/03_VERGLEICH_ANTIGRAVITY_VS_LOCAL_CONFIG.md) *(bzw. [`03_VERGLEICH_ANTIGRAVITY_VS_LOCAL_STACK.md`](file:///home/clemi/Projekte/LLM/agent-cli-setup/docs/03_VERGLEICH_ANTIGRAVITY_VS_LOCAL_STACK.md))*
-* **05 — Git-Worktree & Multi-Agenten-Workflow:** [`agent-cli-setup/docs/05_WORKTREE_UND_MULTI_AGENTEN_WORKFLOW.md`](file:///home/clemi/Projekte/LLM/agent-cli-setup/docs/05_WORKTREE_UND_MULTI_AGENTEN_WORKFLOW.md)
-* **06 & 07 — Große Projekte & Copy-Paste-Vorlagen:** [`agent-cli-setup/docs/06_PRAXIS_LEITFADEN_GROSSE_PROJEKTE_UND_BEDIENUNG.md`](file:///home/clemi/Projekte/LLM/agent-cli-setup/docs/06_PRAXIS_LEITFADEN_GROSSE_PROJEKTE_UND_BEDIENUNG.md) & [`agent-cli-setup/docs/07_ANWENDUNGSBEISPIELE_UND_KOPIERVORLAGEN.md`](file:///home/clemi/Projekte/LLM/agent-cli-setup/docs/07_ANWENDUNGSBEISPIELE_UND_KOPIERVORLAGEN.md)
-* **08 — Kompletthandbuch (Multi-Model-Pipeline, 8 Sidecars, Android/Termius, Autostart):** [`agent-cli-setup/docs/08_KOMPLETTHANDBUCH_WORKFLOWS_MODELLE_UND_ERWEITERUNGEN.md`](file:///home/clemi/Projekte/LLM/agent-cli-setup/docs/08_KOMPLETTHANDBUCH_WORKFLOWS_MODELLE_UND_ERWEITERUNGEN.md)
-* **09 — Täglicher Praxis-Guide & beste Tool-Kombinationen:** [`agent-cli-setup/docs/09_TAEGLICHER_PRAXIS_GUIDE_UND_TOOL_KOMBINATIONEN.md`](file:///home/clemi/Projekte/LLM/agent-cli-setup/docs/09_TAEGLICHER_PRAXIS_GUIDE_UND_TOOL_KOMBINATIONEN.md)
-* **10 — Lokales Dual-Gedächtnis (`MEMORY.md` + SQLite MCP) & Default-Profile:** [`agent-cli-setup/docs/10_LOKALES_GEDAECHTNIS_UND_DEFAULT_CONFIG.md`](file:///home/clemi/Projekte/LLM/agent-cli-setup/docs/10_LOKALES_GEDAECHTNIS_UND_DEFAULT_CONFIG.md)
+### Weiterführende Detail-Dokumentation in [`agent-cli/`](file:///home/clemi/Projekte/LLM/agent-cli/README.md):
+* **README & Modus-Matrix (Modi 1–6):** [`agent-cli/README.md`](file:///home/clemi/Projekte/LLM/agent-cli/README.md)
+* **01 — Architektur & Tool-Interaktion:** [`agent-cli/docs/01_ARCHITEKTUR_UND_TOOL_INTERAKTION.md`](file:///home/clemi/Projekte/LLM/agent-cli/docs/01_ARCHITEKTUR_UND_TOOL_INTERAKTION.md)
+* **02 — Hardware & VRAM-Strategie (W7800):** [`agent-cli/docs/02_HARDWARE_UND_VRAM_STRATEGIE_W7800.md`](file:///home/clemi/Projekte/LLM/agent-cli/docs/02_HARDWARE_UND_VRAM_STRATEGIE_W7800.md)
+* **03 — Vergleich Antigravity vs. Local Stack:** [`agent-cli/docs/03_VERGLEICH_ANTIGRAVITY_VS_LOCAL_STACK.md`](file:///home/clemi/Projekte/LLM/agent-cli/docs/03_VERGLEICH_ANTIGRAVITY_VS_LOCAL_CONFIG.md) *(bzw. [`03_VERGLEICH_ANTIGRAVITY_VS_LOCAL_STACK.md`](file:///home/clemi/Projekte/LLM/agent-cli/docs/03_VERGLEICH_ANTIGRAVITY_VS_LOCAL_STACK.md))*
+* **05 — Git-Worktree & Multi-Agenten-Workflow:** [`agent-cli/docs/05_WORKTREE_UND_MULTI_AGENTEN_WORKFLOW.md`](file:///home/clemi/Projekte/LLM/agent-cli/docs/05_WORKTREE_UND_MULTI_AGENTEN_WORKFLOW.md)
+* **06 & 07 — Große Projekte & Copy-Paste-Vorlagen:** [`agent-cli/docs/06_PRAXIS_LEITFADEN_GROSSE_PROJEKTE_UND_BEDIENUNG.md`](file:///home/clemi/Projekte/LLM/agent-cli/docs/06_PRAXIS_LEITFADEN_GROSSE_PROJEKTE_UND_BEDIENUNG.md) & [`agent-cli/docs/07_ANWENDUNGSBEISPIELE_UND_KOPIERVORLAGEN.md`](file:///home/clemi/Projekte/LLM/agent-cli/docs/07_ANWENDUNGSBEISPIELE_UND_KOPIERVORLAGEN.md)
+* **08 — Kompletthandbuch (Multi-Model-Pipeline, 8 Sidecars, Android/Termius, Autostart):** [`agent-cli/docs/08_KOMPLETTHANDBUCH_WORKFLOWS_MODELLE_UND_ERWEITERUNGEN.md`](file:///home/clemi/Projekte/LLM/agent-cli/docs/08_KOMPLETTHANDBUCH_WORKFLOWS_MODELLE_UND_ERWEITERUNGEN.md)
+* **09 — Täglicher Praxis-Guide & beste Tool-Kombinationen:** [`agent-cli/docs/09_TAEGLICHER_PRAXIS_GUIDE_UND_TOOL_KOMBINATIONEN.md`](file:///home/clemi/Projekte/LLM/agent-cli/docs/09_TAEGLICHER_PRAXIS_GUIDE_UND_TOOL_KOMBINATIONEN.md)
+* **10 — Lokales Dual-Gedächtnis (`MEMORY.md` + SQLite MCP) & Default-Profile:** [`agent-cli/docs/10_LOKALES_GEDAECHTNIS_UND_DEFAULT_CONFIG.md`](file:///home/clemi/Projekte/LLM/agent-cli/docs/10_LOKALES_GEDAECHTNIS_UND_DEFAULT_CONFIG.md)
 
 ---
 
@@ -260,17 +260,17 @@ Nach dem Durchlaufen der Phasen prüfst du mit **3 Befehlen**, ob alle Ports, Mo
 
 ```bash
 # 1. Hardware-, ROCm-, Ollama-, Speedup- & SearXNG-Check:
-/home/clemi/Projekte/LLM/agent-cli-setup/scripts/status.sh
+/home/clemi/Projekte/LLM/agent-cli/scripts/status.sh
 
 # 2. Gedächtnis-Check (10 Goldene Regeln geladen?):
 /home/clemi/Projekte/LLM/scripts/memory.sh list
 
 # 3. Sidecar-Manager & Handy-Autostart prüfen:
 /home/clemi/Projekte/LLM/scripts/sidecar_manager.sh status
-/home/clemi/Projekte/LLM/agent-cli-setup/scripts/autostart_remote_service.sh status
+/home/clemi/Projekte/LLM/agent-cli/scripts/autostart_remote_service.sh status
 ```
 Danach startest du deine tägliche Arbeit einfach über:
 ```bash
-/home/clemi/Projekte/LLM/agent-cli-setup/scripts/start_agent_session.sh
+/home/clemi/Projekte/LLM/agent-cli/scripts/start_agent_session.sh
 ```
 

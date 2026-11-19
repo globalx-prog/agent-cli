@@ -27,10 +27,10 @@ flowchart LR
     MCP -->|"Auto-Sync bei jedem Speichern"| MEM_MD
 ```
 
-1. **Schicht 1 — Passives Auto-Gedächtnis (`instructions` in [`configs/opencode.json`](file:///home/clemi/Projekte/LLM/agent-cli-setup/configs/opencode.json#L5-L7)):**
-   Durch den Eintrag `"instructions": ["/home/clemi/Projekte/LLM/agent-cli-setup/configs/MEMORY.md"]` liest OpenCode deine [`configs/MEMORY.md`](file:///home/clemi/Projekte/LLM/agent-cli-setup/configs/MEMORY.md) bei **jedem Session-Start automatisch** in den System-Kontext ein. Der Agent kennt deine Hardware, Ports und Konventionen sofort ab der ersten Sekunde – ohne einen einzigen Tool-Aufruf!
-2. **Schicht 2 — Aktives Schreib-/Such-Gedächtnis (`local-memory` MCP in [`scripts/mcp_memory_bridge.py`](file:///home/clemi/Projekte/LLM/agent-cli-setup/scripts/mcp_memory_bridge.py)):**
-   Wenn du im Chat `/merke ...` eingibst oder dem Agenten sagst *„Merke dir diese Architekturentscheidung"*, speichert er den Fakt über das MCP-Tool `memory_save` in der SQLite-Datenbank [`configs/agent_memory.db`](file:///home/clemi/Projekte/LLM/agent-cli-setup/configs/agent_memory.db) **und** aktualisiert gleichzeitig automatisch [`configs/MEMORY.md`](file:///home/clemi/Projekte/LLM/agent-cli-setup/configs/MEMORY.md).
+1. **Schicht 1 — Passives Auto-Gedächtnis (`instructions` in [`configs/opencode.json`](file:///home/clemi/Projekte/LLM/agent-cli/configs/opencode.json#L5-L7)):**
+   Durch den Eintrag `"instructions": ["/home/clemi/Projekte/LLM/agent-cli/configs/MEMORY.md"]` liest OpenCode deine [`configs/MEMORY.md`](file:///home/clemi/Projekte/LLM/agent-cli/configs/MEMORY.md) bei **jedem Session-Start automatisch** in den System-Kontext ein. Der Agent kennt deine Hardware, Ports und Konventionen sofort ab der ersten Sekunde – ohne einen einzigen Tool-Aufruf!
+2. **Schicht 2 — Aktives Schreib-/Such-Gedächtnis (`local-memory` MCP in [`scripts/mcp_memory_bridge.py`](file:///home/clemi/Projekte/LLM/agent-cli/scripts/mcp_memory_bridge.py)):**
+   Wenn du im Chat `/merke ...` eingibst oder dem Agenten sagst *„Merke dir diese Architekturentscheidung"*, speichert er den Fakt über das MCP-Tool `memory_save` in der SQLite-Datenbank [`configs/agent_memory.db`](file:///home/clemi/Projekte/LLM/agent-cli/configs/agent_memory.db) **und** aktualisiert gleichzeitig automatisch [`configs/MEMORY.md`](file:///home/clemi/Projekte/LLM/agent-cli/configs/MEMORY.md).
 
 ---
 
@@ -47,7 +47,7 @@ flowchart LR
 
 ---
 
-### B. Über das Linux-Terminal ([`scripts/memory.sh`](file:///home/clemi/Projekte/LLM/agent-cli-setup/scripts/memory.sh))
+### B. Über das Linux-Terminal ([`scripts/memory.sh`](file:///home/clemi/Projekte/LLM/agent-cli/scripts/memory.sh))
 
 Du kannst das Gedächtnis jederzeit auch außerhalb von OpenCode direkt im Terminal verwalten:
 
@@ -94,7 +94,7 @@ Da `MEMORY.md` automatisch beim Start gelesen wird, solltest du das Gedächtnis 
 
 ## ⚙️ 3. Vorschläge für eine optimale Default-Konfiguration
 
-Je nachdem, wie du hauptsächlich arbeitest, empfehlen sich **3 abgestimmte Default-Profile**. **Profil A** ist bereits als dein Standard in [`configs/opencode.json`](file:///home/clemi/Projekte/LLM/agent-cli-setup/configs/opencode.json) und [`configs/MEMORY.md`](file:///home/clemi/Projekte/LLM/agent-cli-setup/configs/MEMORY.md) voreingestellt:
+Je nachdem, wie du hauptsächlich arbeitest, empfehlen sich **3 abgestimmte Default-Profile**. **Profil A** ist bereits als dein Standard in [`configs/opencode.json`](file:///home/clemi/Projekte/LLM/agent-cli/configs/opencode.json) und [`configs/MEMORY.md`](file:///home/clemi/Projekte/LLM/agent-cli/configs/MEMORY.md) voreingestellt:
 
 ### 🏆 Profil A: „Daily Driver Balanced" *(Aktueller Standard — Beste Wahl für 90 % aller Aufgaben)*
 
@@ -136,7 +136,7 @@ Wenn maximale logische Tiefe (70B/72B Dense-Modelle) gefragt ist:
 
 ## 📋 4. Deine 10 vorinstallierten Default-Gedächtnisregeln (`MEMORY.md`)
 
-Diese 10 Regeln sind als Basis-Konfiguration fest in [`configs/MEMORY.md`](file:///home/clemi/Projekte/LLM/agent-cli-setup/configs/MEMORY.md) und [`configs/agent_memory.db`](file:///home/clemi/Projekte/LLM/agent-cli-setup/configs/agent_memory.db) hinterlegt (jederzeit wiederherstellbar mit `./scripts/memory.sh reset-defaults`):
+Diese 10 Regeln sind als Basis-Konfiguration fest in [`configs/MEMORY.md`](file:///home/clemi/Projekte/LLM/agent-cli/configs/MEMORY.md) und [`configs/agent_memory.db`](file:///home/clemi/Projekte/LLM/agent-cli/configs/agent_memory.db) hinterlegt (jederzeit wiederherstellbar mit `./scripts/memory.sh reset-defaults`):
 
 1. **`hardware-w7800` (`system`):** AMD Radeon PRO W7800 mit 48 GB GDDR6 VRAM (Netto ~44,4 GiB, Sicherheitsgrenze <= 41 GiB VRAM). ROCm 6.4 nativ, 128 GB System-RAM.
 2. **`4-saeulen-standard` (`konvention`):** Alle Projekte im LLM-Workspace nutzen strikt den 4-Säulen-NAS-Standard: `configs/`, `docs/`, `scripts/`, `setup/` + `README.md`.

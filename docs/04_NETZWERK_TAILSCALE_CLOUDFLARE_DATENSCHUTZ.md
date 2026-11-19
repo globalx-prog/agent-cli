@@ -109,7 +109,7 @@ Wenn du unterwegs auf deinem Laptop oder Tablet arbeitest:
 1. **Tailscale aktivieren** auf dem Client-Gerät.
 2. **SSH-Verbindung zur Agent-Workstation aufbauen:**
    ```bash
-   ssh clemi@100.x.y.z -t "cd /home/clemi/Projekte/LLM && ./agent-cli-setup/scripts/start_agent_session.sh"
+   ssh clemi@100.x.y.z -t "cd /home/clemi/Projekte/LLM && ./agent-cli/scripts/start_agent_session.sh"
    ```
 3. **Ergebnis:** Du befindest dich in der vollwertigen, GPU-beschleunigten OpenCode/Goose-Umgebung mit vollem Zugriff auf die 48 GB VRAM deiner AMD Radeon PRO W7800 – komplett abhörsicher und stabil!
 

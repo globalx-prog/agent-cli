@@ -21,7 +21,7 @@
 | **`Tab`-Taste** | Wechselt unten links den primären Agenten (`Build` ↔ `Plan` ↔ `Coder`) | Schneller als `@coder` einzutippen, wenn du länger in einer Rolle bleibst. |
 | **`@dateiname`** | Fügt eine bestimmte Datei gezielt in den Prompt ein | Viel sparsamer für den Kontext als den Agenten erst 20 Dateien suchen zu lassen. |
 
-### B. Im Linux-Terminal (`agent-cli-setup/`)
+### B. Im Linux-Terminal (`agent-cli/`)
 ```bash
 # 1. Haupt-Launcher (Modi 1-5: Single-Model 0s | Modus 6: Multi-Model-Spezialisten)
 ./scripts/start_agent_session.sh
@@ -99,19 +99,19 @@ flowchart TD
     MENU --> M70
 ```
 
-### B. Referenz-Tabelle aller 9 Skripte in `agent-cli-setup/scripts/`
+### B. Referenz-Tabelle aller 9 Skripte in `agent-cli/scripts/`
 
 | Skript | Hauptfunktion & Parameter | Wann wird es aufgerufen? |
 | :--- | :--- | :--- |
-| **[`start_agent_session.sh`](file:///home/clemi/Projekte/LLM/agent-cli-setup/scripts/start_agent_session.sh)** | Zentraler Launcher mit Pre-Flight-Checks, `set_single_model_mode()`, VRAM-Kollisionsschutz und 10 Menü-Aktionen (`0`–`9`). | Täglicher Einstiegspunkt am PC oder per SSH. |
-| **[`multimodel_project_workflow.sh`](file:///home/clemi/Projekte/LLM/agent-cli-setup/scripts/multimodel_project_workflow.sh)** | Steuert den Großprojekt-Modus (`enable`, `enable-next80b`, `pipeline`, `reset`): Weist jeder Rolle (`@planner`, `Build`, `@coder`, `@reviewer`) ihr Spezialmodell zu oder führt durch den 4-Phasen-Staffellauf. | Bei Großprojekten (oder über Taste `6` im Haupt-Launcher). |
-| **[`free_agent_vram.sh`](file:///home/clemi/Projekte/LLM/agent-cli-setup/scripts/free_agent_vram.sh)** | Gezieltes Entladen des VRAMs: `--only-ollama` (entlädt Port 11434), `--only-speedup` (entlädt Port 5002), `--all` (entlädt beide + ComfyUI + Swap). | Automatisch durch `start_agent_session.sh` beim Moduswechsel oder manuell über Taste `0`. |
-| **[`fix_ollama_tool_templates.sh`](file:///home/clemi/Projekte/LLM/agent-cli-setup/scripts/fix_ollama_tool_templates.sh)** | Patcht die Qwen3-Modelle in Ollama mit dem JSON-`<tool_call>`-Template (getrennte `if .Content` / `if .ToolCalls` Blöcke) und setzt die Max-Kontexte (`128k`, `96k`, `64k`). | Automatisch beim ersten Start von `start_agent_session.sh` (oder nach Modell-Updates). |
-| **[`remote_agent.sh`](file:///home/clemi/Projekte/LLM/agent-cli-setup/scripts/remote_agent.sh)** | Startet den Fernzugriff über Tailscale (`100.x.y.z`): Parameter `tmux` (persistente SSH-Session) oder `web` (`opencode web` auf Port `4096`). | Vom Laptop per SSH oder manuell für Smartphone-Zugriff. |
-| **[`autostart_remote_service.sh`](file:///home/clemi/Projekte/LLM/agent-cli-setup/scripts/autostart_remote_service.sh)** | Prüft den System-Autostart aller Dienste (`status`) und installiert/entfernt den `systemd --user` Dienst `opencode-web.service` (`enable` / `disable`). | Einmalig zur Aktivierung des Handy-Webservers (`Port 4096`) beim Booten. |
-| **[`mcp_searxng_bridge.py`](file:///home/clemi/Projekte/LLM/agent-cli-setup/scripts/mcp_searxng_bridge.py)** | JSON-RPC 2.0 MCP-Server (`stdio`), der Suchanfragen des Agenten (`local-searxng_searxng_web_search`) an den lokalen SearXNG-Docker-Container (`:8081`) weiterleitet. | Vollautomatisch im Hintergrund durch OpenCode & Goose. |
-| **[`suche.sh`](file:///home/clemi/Projekte/LLM/agent-cli-setup/scripts/suche.sh)** | Schnelle Kommandozeilen-Websuche über SearXNG (`Port 8081`) direkt im Linux-Terminal mit farbiger Titel-/URL-Ausgabe. | Direkt im Terminal: `./scripts/suche.sh "Begriff"`. |
-| **[`setup_worktrees.sh`](file:///home/clemi/Projekte/LLM/agent-cli-setup/scripts/setup_worktrees.sh)** & **[`status.sh`](file:///home/clemi/Projekte/LLM/agent-cli-setup/scripts/status.sh)** | `setup_worktrees.sh` legt die isolierten Branches (`coding/`, `testing/`, `review/`) an; `status.sh` zeigt W7800-Thermik, Lüfter, VRAM und Port-Status. | Bei Projekt-Initialisierung bzw. zur schnellen Systemdiagnose. |
+| **[`start_agent_session.sh`](file:///home/clemi/Projekte/LLM/agent-cli/scripts/start_agent_session.sh)** | Zentraler Launcher mit Pre-Flight-Checks, `set_single_model_mode()`, VRAM-Kollisionsschutz und 10 Menü-Aktionen (`0`–`9`). | Täglicher Einstiegspunkt am PC oder per SSH. |
+| **[`multimodel_project_workflow.sh`](file:///home/clemi/Projekte/LLM/agent-cli/scripts/multimodel_project_workflow.sh)** | Steuert den Großprojekt-Modus (`enable`, `enable-next80b`, `pipeline`, `reset`): Weist jeder Rolle (`@planner`, `Build`, `@coder`, `@reviewer`) ihr Spezialmodell zu oder führt durch den 4-Phasen-Staffellauf. | Bei Großprojekten (oder über Taste `6` im Haupt-Launcher). |
+| **[`free_agent_vram.sh`](file:///home/clemi/Projekte/LLM/agent-cli/scripts/free_agent_vram.sh)** | Gezieltes Entladen des VRAMs: `--only-ollama` (entlädt Port 11434), `--only-speedup` (entlädt Port 5002), `--all` (entlädt beide + ComfyUI + Swap). | Automatisch durch `start_agent_session.sh` beim Moduswechsel oder manuell über Taste `0`. |
+| **[`fix_ollama_tool_templates.sh`](file:///home/clemi/Projekte/LLM/agent-cli/scripts/fix_ollama_tool_templates.sh)** | Patcht die Qwen3-Modelle in Ollama mit dem JSON-`<tool_call>`-Template (getrennte `if .Content` / `if .ToolCalls` Blöcke) und setzt die Max-Kontexte (`128k`, `96k`, `64k`). | Automatisch beim ersten Start von `start_agent_session.sh` (oder nach Modell-Updates). |
+| **[`remote_agent.sh`](file:///home/clemi/Projekte/LLM/agent-cli/scripts/remote_agent.sh)** | Startet den Fernzugriff über Tailscale (`100.x.y.z`): Parameter `tmux` (persistente SSH-Session) oder `web` (`opencode web` auf Port `4096`). | Vom Laptop per SSH oder manuell für Smartphone-Zugriff. |
+| **[`autostart_remote_service.sh`](file:///home/clemi/Projekte/LLM/agent-cli/scripts/autostart_remote_service.sh)** | Prüft den System-Autostart aller Dienste (`status`) und installiert/entfernt den `systemd --user` Dienst `opencode-web.service` (`enable` / `disable`). | Einmalig zur Aktivierung des Handy-Webservers (`Port 4096`) beim Booten. |
+| **[`mcp_searxng_bridge.py`](file:///home/clemi/Projekte/LLM/agent-cli/scripts/mcp_searxng_bridge.py)** | JSON-RPC 2.0 MCP-Server (`stdio`), der Suchanfragen des Agenten (`local-searxng_searxng_web_search`) an den lokalen SearXNG-Docker-Container (`:8081`) weiterleitet. | Vollautomatisch im Hintergrund durch OpenCode & Goose. |
+| **[`suche.sh`](file:///home/clemi/Projekte/LLM/agent-cli/scripts/suche.sh)** | Schnelle Kommandozeilen-Websuche über SearXNG (`Port 8081`) direkt im Linux-Terminal mit farbiger Titel-/URL-Ausgabe. | Direkt im Terminal: `./scripts/suche.sh "Begriff"`. |
+| **[`setup_worktrees.sh`](file:///home/clemi/Projekte/LLM/agent-cli/scripts/setup_worktrees.sh)** & **[`status.sh`](file:///home/clemi/Projekte/LLM/agent-cli/scripts/status.sh)** | `setup_worktrees.sh` legt die isolierten Branches (`coding/`, `testing/`, `review/`) an; `status.sh` zeigt W7800-Thermik, Lüfter, VRAM und Port-Status. | Bei Projekt-Initialisierung bzw. zur schnellen Systemdiagnose. |
 
 ---
 
@@ -122,7 +122,7 @@ Auf einer 48 GB Grafikkarte konkurrieren **Modellgewichte** und **KV-Cache (Kont
 1. **`qwen3-coder-quality` (`Q8_0`)** belegt für die Gewichte ~32,0 GB VRAM. Mit `q4_0` KV-Cache erreicht es jetzt **volle `64k` (`65.536` Tokens) Default-Kontext** (~35,5 GB Gesamt-VRAM, +9,5 GB Reserve).
 2. **`qwen3-coder-speed` (`Q4_K_M`)** benötigt für die Modellgewichte nur **~18,5 GB VRAM**. Dadurch bleiben auf deiner W7800 (45,0 GiB Netto) **über 26 GB freier VRAM allein für den KV-Cache** übrig! Selbst bei **vollen `128k` (`131.072` Tokens) Default-Kontext** belegt es insgesamt nur **~24,5 GB VRAM** (und lässt immer noch >20 GB VRAM frei!).
 3. **Extremer Prefill-Durchsatz (`1.573 t/s`) & Generierung (`80,6 t/s`):** Da bei der MoE-Architektur pro Token nur **3,3 Milliarden Parameter** aktiv gerechnet werden, liest `qwen3-coder-speed` ein komplettes Repository mit 50.000+ Tokens in wenigen Sekunden ein.
-4. **Bereits aktiv umgesetzt:** [`scripts/fix_ollama_tool_templates.sh`](file:///home/clemi/Projekte/LLM/agent-cli-setup/scripts/fix_ollama_tool_templates.sh) und [`configs/opencode.json`](file:///home/clemi/Projekte/LLM/agent-cli-setup/configs/opencode.json) konfigurieren automatisch:
+4. **Bereits aktiv umgesetzt:** [`scripts/fix_ollama_tool_templates.sh`](file:///home/clemi/Projekte/LLM/agent-cli/scripts/fix_ollama_tool_templates.sh) und [`configs/opencode.json`](file:///home/clemi/Projekte/LLM/agent-cli/configs/opencode.json) konfigurieren automatisch:
    - `qwen3-coder-speed` -> **`128k` (`131.072` Tokens)**
    - `qwen3.8-35b-distill` -> **`96k` (`98.304` Tokens)**
    - `qwen3-coder-quality` -> **`64k` (`65.536` Tokens)**
@@ -137,7 +137,7 @@ Warum löst die **Qwen-80B-MoE-Generation (`qwen3-next-80b` / `next80b-32k`)** k
 | **Geschwindigkeit (W7800)** | ~13,1 t/s (bandbreitenlimitiert bei 864 GB/s) | **Deutlich höherer Token-Durchsatz** durch sparsame MoE-Aktivierung |
 | **Tool-Calling in OpenCode** | `<think>`-Monologe verbrauchen viele Tokens vor dem eigentlichen JSON-Tool-Call | **Natives Qwen-Tool-Calling** (direkte, stabile `<tool_call>`-JSON-Ausgabe) |
 | **Kontext-Effizienz** | Denkschritte (`<think>`) füllen das 32k-Fenster schnell auf | Volles 32k/64k-Fenster steht für echten Projekt-Code zur Verfügung |
-| **Integration im Setup** | Verfügbar als `ollama/deepseek-r1-70b-speed` | Bereits vorintegriert als `ollama/next80b-32k` in [`configs/opencode.json`](file:///home/clemi/Projekte/LLM/agent-cli-setup/configs/opencode.json) & [`multimodel_project_workflow.sh`](file:///home/clemi/Projekte/LLM/agent-cli-setup/scripts/multimodel_project_workflow.sh) |
+| **Integration im Setup** | Verfügbar als `ollama/deepseek-r1-70b-speed` | Bereits vorintegriert als `ollama/next80b-32k` in [`configs/opencode.json`](file:///home/clemi/Projekte/LLM/agent-cli/configs/opencode.json) & [`multimodel_project_workflow.sh`](file:///home/clemi/Projekte/LLM/agent-cli/scripts/multimodel_project_workflow.sh) |
 
 ---
 
@@ -216,14 +216,14 @@ Dort hast du die Wahl zwischen:
 
 ### A. Technische Implementierung (100 % lokal & anonym)
 1. **Such-Engine:** Dein lokaler Docker-Container **`searxng`** läuft isoliert auf `127.0.0.1:8081` (Metasuchmaschine ohne Tracking-Cookies oder Nutzerprofil).
-2. **MCP-Brücke:** Unser Python-Skript [`scripts/mcp_searxng_bridge.py`](file:///home/clemi/Projekte/LLM/agent-cli-setup/scripts/mcp_searxng_bridge.py) wird von OpenCode beim Start als lokaler MCP-Server (`local-searxng`) per Standard-Ein-/Ausgabe (`stdio` JSON-RPC 2.0) gestartet.
+2. **MCP-Brücke:** Unser Python-Skript [`scripts/mcp_searxng_bridge.py`](file:///home/clemi/Projekte/LLM/agent-cli/scripts/mcp_searxng_bridge.py) wird von OpenCode beim Start als lokaler MCP-Server (`local-searxng`) per Standard-Ein-/Ausgabe (`stdio` JSON-RPC 2.0) gestartet.
 3. **Tool-Registrierung:** Das Skript stellt dem LLM das Werkzeug `local-searxng_searxng_web_search` bereit. Ruft das Modell dieses Tool auf, fragt die Bridge `http://127.0.0.1:8081/search?format=json` ab und liefert die Top-Ergebnisse (Titel, URL, Textauszug) zurück in den Kontext des Modells.
 
 ### B. Muss ich die Websuche immer explizit anfragen?
 **Nein!** Du hast **3 Möglichkeiten** (von vollautomatisch bis manuell):
 
 1. **Vollautomatisch durch den Agenten (ohne dass du `/suche` tippst):**
-   Weil das MCP-Tool global aktiviert ist und wir es in [`planner.md`](file:///home/clemi/Projekte/LLM/agent-cli-setup/configs/agents/planner.md) und [`coder.md`](file:///home/clemi/Projekte/LLM/agent-cli-setup/configs/agents/coder.md) fest verankert haben, entscheidet das Modell bei Fragen zu neuen Versionen, unbekannten APIs oder aktuellen Fehlermeldungen **selbstständig**, das Tool `local-searxng_searxng_web_search` aufzurufen.
+   Weil das MCP-Tool global aktiviert ist und wir es in [`planner.md`](file:///home/clemi/Projekte/LLM/agent-cli/configs/agents/planner.md) und [`coder.md`](file:///home/clemi/Projekte/LLM/agent-cli/configs/agents/coder.md) fest verankert haben, entscheidet das Modell bei Fragen zu neuen Versionen, unbekannten APIs oder aktuellen Fehlermeldungen **selbstständig**, das Tool `local-searxng_searxng_web_search` aufzurufen.
    *(Beispiel: „Wie konfiguriere ich in ROCm 6.4 Flash Attention für RDNA3?" -> Der Agent sucht von sich aus in SearXNG).*
 2. **Erzwungen per Slash-Command (`/suche`):**
    Wenn du sicherstellen willst, dass das Modell nicht aus seinem Trainingswissen antwortet, sondern **garantiert** live im Web nachschaut, tippst du in OpenCode einfach:
@@ -252,7 +252,7 @@ Dort hast du die Wahl zwischen:
 
 **Optionen zur VS Code / IDE-Anbindung:**
 1. **VS Code / VSCodium / Cursor / Windsurf:**
-   - **Profi-Hybrid (Empfohlen):** Öffne das Projekt in VS Code (`code --disable-gpu /home/clemi/Projekte/LLM` oder vom Laptop per **Remote-SSH** auf `clemi@100.x.y.z`) und starte im integrierten Terminal `./agent-cli-setup/scripts/start_agent_session.sh`.
+   - **Profi-Hybrid (Empfohlen):** Öffne das Projekt in VS Code (`code --disable-gpu /home/clemi/Projekte/LLM` oder vom Laptop per **Remote-SSH** auf `clemi@100.x.y.z`) und starte im integrierten Terminal `./agent-cli/scripts/start_agent_session.sh`.
    - **Per Continue.dev / Cline / Roo Code Extension:** Trage in der Extension als Provider `http://127.0.0.1:11434/v1` (oder vom Laptop `http://100.x.y.z:11434/v1` bzw. `:5002/v1`) und denselben MCP-Server (`mcp_searxng_bridge.py`) ein.
 2. **Zed Editor (Ultra-schnelle native Linux-IDE):**
    - Unterstützt nativ lokale Ollama-Modelle, OpenAI-Endpunkte (`Port 5002`) und MCP-Server.
@@ -307,18 +307,18 @@ flowchart TD
 
 #### Die 8 Sidecar-Erweiterungen im Detail (inkl. Aktivieren / Deaktivieren via `sidecar_manager.sh`)
 
-Alle 8 Sidecars sind fertig implementiert und lassen sich einzeln oder als Komplettpaket über [`scripts/sidecar_manager.sh`](file:///home/clemi/Projekte/LLM/agent-cli-setup/scripts/sidecar_manager.sh) (oder über Taste **`s`** in [`scripts/start_agent_session.sh`](file:///home/clemi/Projekte/LLM/agent-cli-setup/scripts/start_agent_session.sh)) ein- und ausschalten:
+Alle 8 Sidecars sind fertig implementiert und lassen sich einzeln oder als Komplettpaket über [`scripts/sidecar_manager.sh`](file:///home/clemi/Projekte/LLM/agent-cli/scripts/sidecar_manager.sh) (oder über Taste **`s`** in [`scripts/start_agent_session.sh`](file:///home/clemi/Projekte/LLM/agent-cli/scripts/start_agent_session.sh)) ein- und ausschalten:
 
 ```bash
 # Interaktives Toggle-Menü für alle 8 Sidecars öffnen:
-/home/clemi/Projekte/LLM/agent-cli-setup/scripts/sidecar_manager.sh
+/home/clemi/Projekte/LLM/agent-cli/scripts/sidecar_manager.sh
 
 # Status aller 8 Sidecars live prüfen:
-/home/clemi/Projekte/LLM/agent-cli-setup/scripts/sidecar_manager.sh status
+/home/clemi/Projekte/LLM/agent-cli/scripts/sidecar_manager.sh status
 
 # Empfohlenes Komplett-Set (1: GPU + 2: Git + 7: Mermaid-Web + 8: App-Preview) einschalten / alles ausschalten:
-/home/clemi/Projekte/LLM/agent-cli-setup/scripts/sidecar_manager.sh all-on
-/home/clemi/Projekte/LLM/agent-cli-setup/scripts/sidecar_manager.sh all-off
+/home/clemi/Projekte/LLM/agent-cli/scripts/sidecar_manager.sh all-on
+/home/clemi/Projekte/LLM/agent-cli/scripts/sidecar_manager.sh all-off
 ```
 
 | Nr. | Kurzname | Sidecar-Name & Technik | Befehl zum **Aktivieren (`on`)** | Befehl zum **Deaktivieren (`off`)** |
@@ -329,7 +329,7 @@ Alle 8 Sidecars sind fertig implementiert und lassen sich einzeln oder als Kompl
 | **4** | `speed` | **🚀 Token-Speed & Speculative-Logs (`Port 5002`)** *(Tmux-Pane `@SC4_SPEED`)* | `./scripts/sidecar_manager.sh 4 on` *(oder `speed on`)* | `./scripts/sidecar_manager.sh 4 off` *(oder `speed off`)* |
 | **5** | `browser` | **🌐 Sichtbares Playwright-Browser-Sidecar** *(Headed Mode in `opencode.json`)* | `./scripts/sidecar_manager.sh 5 on` *(oder `browser on`)* | `./scripts/sidecar_manager.sh 5 off` *(oder `browser off`)* |
 | **6** | `plan` | **📋 Live `PLAN.md` Checklisten-Tracker** *(Tmux-Pane `@SC6_PLAN`)* | `./scripts/sidecar_manager.sh 6 on` *(oder `plan on`)* | `./scripts/sidecar_manager.sh 6 off` *(oder `plan off`)* |
-| **7** | `docs` | **📊 Live Mermaid & Markdown Web-Viewer (`Port 4097`)** *([`live_mermaid_sidecar.py`](file:///home/clemi/Projekte/LLM/agent-cli-setup/scripts/live_mermaid_sidecar.py))* | `./scripts/sidecar_manager.sh 7 on` *(URL: `http://100.x.y.z:4097`)* | `./scripts/sidecar_manager.sh 7 off` *(oder `docs off`)* |
+| **7** | `docs` | **📊 Live Mermaid & Markdown Web-Viewer (`Port 4097`)** *([`live_mermaid_sidecar.py`](file:///home/clemi/Projekte/LLM/agent-cli/scripts/live_mermaid_sidecar.py))* | `./scripts/sidecar_manager.sh 7 on` *(URL: `http://100.x.y.z:4097`)* | `./scripts/sidecar_manager.sh 7 off` *(oder `docs off`)* |
 | **8** | `app` | **🔬 Live Worktree Web-Preview Server (`Port 8090`)** *(HTTP-Preview für `worktrees/coding/`)* | `./scripts/sidecar_manager.sh 8 on` *(URL: `http://100.x.y.z:8090`)* | `./scripts/sidecar_manager.sh 8 off` *(oder `app off`)* |
 
 ---
@@ -375,12 +375,12 @@ Hier ist der exakte Autostart-Status deiner Systemkomponenten nach einem Neustar
 | **SearXNG Websuche (`Port 8081`)** | ✅ **JA (Automatisch)** | Docker-Container mit `restart: unless-stopped` |
 | **llama-speedup 72B (`Port 5002`)** | ✅ **JA (Automatisch)** | Docker-Container mit `restart: unless-stopped` (lädt Modelle erst bei Anfrage in den VRAM!) |
 | **SSH-Fernzugriff (`Port 22`)** | ✅ **JA (Automatisch)** | System-SSH-Socket (`remote_agent.sh tmux` startet die Session automatisch beim Verbinden) |
-| **OpenCode Handy-Webserver (`Port 4096`)** | ⚙️ **Per 1-Befehl aktivierbar!** | Über unser neues Skript [`scripts/autostart_remote_service.sh`](file:///home/clemi/Projekte/LLM/agent-cli-setup/scripts/autostart_remote_service.sh) als `systemd --user` Service (`opencode-web.service`) |
+| **OpenCode Handy-Webserver (`Port 4096`)** | ⚙️ **Per 1-Befehl aktivierbar!** | Über unser neues Skript [`scripts/autostart_remote_service.sh`](file:///home/clemi/Projekte/LLM/agent-cli/scripts/autostart_remote_service.sh) als `systemd --user` Service (`opencode-web.service`) |
 
 ### So aktivierst du den vollautomatischen Systemstart für den Handy-Webserver (`Port 4096`):
 Führe einmalig diesen Befehl aus:
 ```bash
-/home/clemi/Projekte/LLM/agent-cli-setup/scripts/autostart_remote_service.sh enable
+/home/clemi/Projekte/LLM/agent-cli/scripts/autostart_remote_service.sh enable
 ```
 *(Optional: Wenn der Webserver nach einem Stromausfall/Reboot schon laufen soll, noch bevor du dich am Monitor von `clemi-pc` einloggst, führe zusätzlich einmal `sudo loginctl enable-linger clemi` aus).*
 

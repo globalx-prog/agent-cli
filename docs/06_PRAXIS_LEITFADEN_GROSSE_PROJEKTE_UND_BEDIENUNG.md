@@ -3,7 +3,7 @@
 
 > **Host:** `clemi-pc` (`100.x.y.z` im Tailscale WireGuard Mesh)  
 > **Inferenz:** AMD Radeon PRO W7800 (48 GB VRAM) | `qwen3-coder-quality` (62,7 t/s)  
-> **Git Remote:** `git@github.com:globalx-prog/agent-cli-setup.git`
+> **Git Remote:** `git@github.com:globalx-prog/agent-cli.git`
 
 ---
 
@@ -16,7 +16,7 @@ Deine W7800 (48 GB), deine Repositories und deine MCP-Server laufen direkt auf `
 
 ```bash
 # Auf dem Laptop (Terminal / PowerShell / iTerm2) bei aktivem Tailscale:
-ssh clemi@100.x.y.z -t "/home/clemi/Projekte/LLM/agent-cli-setup/scripts/remote_agent.sh tmux"
+ssh clemi@100.x.y.z -t "/home/clemi/Projekte/LLM/agent-cli/scripts/remote_agent.sh tmux"
 ```
 * **Der Clou:** Wenn du auf dem Laptop einen großen Auftrag startest und den Laptop zuklappst (oder das WLAN im Zug abbricht), **läuft OpenCode auf `clemi-pc` einfach weiter!** Beim erneuten Verbinden siehst du sofort das fertige Ergebnis.
 
@@ -27,7 +27,7 @@ Auf einer kleinen Handy-Tastatur sind Terminal-Shortcuts (`Tab`, `Strg+C`) oft f
 
 1. **Starte auf `clemi-pc` (oder einmalig per SSH vom Handy) den Web-Modus:**
    ```bash
-   /home/clemi/Projekte/LLM/agent-cli-setup/scripts/remote_agent.sh web
+   /home/clemi/Projekte/LLM/agent-cli/scripts/remote_agent.sh web
    ```
 2. **Öffne auf dem Handy (Safari / Chrome, mit eingeschalteter Tailscale-App):**
    👉 **`http://100.x.y.z:4096`**
@@ -41,8 +41,8 @@ Wenn du auch am Android-Handy echtes Terminal bevorzugst, gibt es **4 erstklassi
 | Android-App / Methode | Besonderer Vorteil auf Android | Einrichtung für 1-Tap-Start auf `clemi-pc` (`100.x.y.z`) |
 | :--- | :--- | :--- |
 | **1. OpenCode Web als Android-PWA** *(Chrome / Brave)* | **Bequemste Touch-App** ohne kleine Terminal-Schrift; echte Buttons für `Allow`/`Deny` & 1-Klick-Copy. | `http://100.x.y.z:4096` in Chrome öffnen -> Menü (`⋮`) -> **„Zum Startbildschirm hinzufügen“**. Startet danach im Vollbild wie eine native App! |
-| **2. ConnectBot / JuiceSSH** *(Play Store / F-Droid)* | **Echte Android-Homescreen-Shortcuts (1-Tap-Icons)** direkt in die laufende Session. | Host `clemi@100.x.y.z` mit Startbefehl `/home/clemi/Projekte/LLM/agent-cli-setup/scripts/remote_agent.sh tmux` anlegen -> Lange auf den Android-Homescreen drücken -> **ConnectBot-Shortcut-Widget** ablegen! |
-| **3. Termius** *(Play Store)* | Beste Spezial-Tastenleiste (`Tab`, `Esc`, `Strg`, `/`, `@`), SFTP-Dateidownload & Fingerabdruck-Login. | Host `100.x.y.z`, User `clemi`, unter *Startup Snippet*: `/home/clemi/Projekte/LLM/agent-cli-setup/scripts/remote_agent.sh tmux` eintragen. |
+| **2. ConnectBot / JuiceSSH** *(Play Store / F-Droid)* | **Echte Android-Homescreen-Shortcuts (1-Tap-Icons)** direkt in die laufende Session. | Host `clemi@100.x.y.z` mit Startbefehl `/home/clemi/Projekte/LLM/agent-cli/scripts/remote_agent.sh tmux` anlegen -> Lange auf den Android-Homescreen drücken -> **ConnectBot-Shortcut-Widget** ablegen! |
+| **3. Termius** *(Play Store)* | Beste Spezial-Tastenleiste (`Tab`, `Esc`, `Strg`, `/`, `@`), SFTP-Dateidownload & Fingerabdruck-Login. | Host `100.x.y.z`, User `clemi`, unter *Startup Snippet*: `/home/clemi/Projekte/LLM/agent-cli/scripts/remote_agent.sh tmux` eintragen. |
 | **4. Termux + Termux:Widget** *(F-Droid — Power-User)* | Eigene **Android-Homescreen-Button-Leiste** für OpenCode, VRAM-Flush, GPU-Boost & Status! | Skripte in `~/.shortcuts/` auf dem Handy ablegen (z. B. `ssh clemi@100.x.y.z -t ".../remote_agent.sh tmux"`) und als Widget auf den Homescreen ziehen. |
 
 ---
@@ -103,7 +103,7 @@ Falls der Quellcode direkt auf deinem Laptop liegt und du nur die 48 GB VRAM dei
 +===================================================================================+
 | 4. GIT BACKUP & GERÄTE-SYNCHRONISATION                                            |
 |  - Lokales Bare-Remote: projects/remote-backup.git                                |
-|  - GitHub Remote:       git@github.com:globalx-prog/agent-cli-setup.git           |
+|  - GitHub Remote:       git@github.com:globalx-prog/agent-cli.git           |
 +===================================================================================+
 ```
 
@@ -127,12 +127,12 @@ flowchart TD
         OCCore["OpenCode Core & Subagents<br/>(@planner / @coder / @tester / @reviewer)"]
         Ollama["Lokale GPU-Inferenz<br/>Ollama (:11434) & llama-speedup (:5002)"]
         Worktrees["Isolierte Git Worktrees<br/>(coding / testing / review)"]
-        LocalGit["Lokales Git Repo<br/>(agent-cli-setup/.git)"]
+        LocalGit["Lokales Git Repo<br/>(agent-cli/.git)"]
     end
 
     subgraph GITHUB["4. Git Remotes & Sync"]
         LocalBare["Lokales Bare-Remote<br/>(remote-backup.git)"]
-        GHRepo["GitHub Remote<br/>(globalx-prog/agent-cli-setup.git)"]
+        GHRepo["GitHub Remote<br/>(globalx-prog/agent-cli.git)"]
     end
 
     PhoneWeb --> TS_Tunnel
@@ -171,12 +171,12 @@ flowchart TD
         OCCore["OpenCode Core & Subagents (@planner / @coder / @reviewer)"]
         Ollama["Ollama (:11434) & llama-speedup (:5002)"]
         Worktrees["Isolierte Worktrees (coding / testing / review)"]
-        LocalGit["Lokales Git Repo (agent-cli-setup/.git)"]
+        LocalGit["Lokales Git Repo (agent-cli/.git)"]
     end
 
     subgraph GITHUB["4. Git Remotes & Sync"]
         LocalBare["Lokales Bare-Remote (remote-backup.git)"]
-        GHRepo["GitHub Remote (globalx-prog/agent-cli-setup.git)"]
+        GHRepo["GitHub Remote (globalx-prog/agent-cli.git)"]
     end
 
     PhoneWeb --> TS_Tunnel
@@ -205,7 +205,7 @@ flowchart TD
 5. **`/compact` nach jedem Meilenstein:** Sobald ein Teil-Feature fertig ist, `/compact` tippen (komprimiert 25k Chat-Tokens auf ~1k Tokens).
 
 ### B. Der 4-Phasen-Großprojekt-Ablauf mit unterschiedlichen Spezialmodellen
-Wenn du bei einem großen Projekt maximale Ergebnisqualität willst (statt 1 Modell für alles), starte [`./scripts/multimodel_project_workflow.sh`](file:///home/clemi/Projekte/LLM/agent-cli-setup/scripts/multimodel_project_workflow.sh) (oder **Modus 6** in `start_agent_session.sh`):
+Wenn du bei einem großen Projekt maximale Ergebnisqualität willst (statt 1 Modell für alles), starte [`./scripts/multimodel_project_workflow.sh`](file:///home/clemi/Projekte/LLM/agent-cli/scripts/multimodel_project_workflow.sh) (oder **Modus 6** in `start_agent_session.sh`):
 1. **Phase 1 — Architektur (`72B Speculative` / `DeepSeek-R1-70B` / `Next-80B`):** Entwirft `PLAN.md` mit allen Modul-Schnittstellen.
 2. **Phase 2 — Großkontext-Gerüst (`qwen3-coder-speed`, 64k Ctx):** Liest große Dateibäume ein und baut die Grundstruktur im `coding/`-Worktree.
 3. **Phase 3 — Präzisions-Coding & Tests (`qwen3-coder-quality`, Q8_0):** Verfeinert den Code und führt `pytest` sowie Playwright-Browsertests (`/webtest`) aus.
@@ -228,7 +228,7 @@ Wenn du bei einem großen Projekt maximale Ergebnisqualität willst (statt 1 Mod
   ```
 * **Ursache 2 (Web-UI Port 4096):** Der `opencode web`-Server lief noch nicht. Dauerhaft als Autostart-Service aktivieren mit:
   ```bash
-  /home/clemi/Projekte/LLM/agent-cli-setup/scripts/autostart_remote_service.sh enable
+  /home/clemi/Projekte/LLM/agent-cli/scripts/autostart_remote_service.sh enable
   ```
 
 ---

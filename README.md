@@ -45,7 +45,7 @@
 ## 📁 4-Säulen-Verzeichnisstruktur (NAS-Standard)
 
 ```text
-agent-cli-setup/
+agent-cli/
 ├── README.md                            # Dieses Dokument (Übersicht & Schnellstart)
 │
 ├── configs/                             # 1. Konfigurationen & Agentenprofile
@@ -73,12 +73,14 @@ agent-cli-setup/
 │   ├── 09_TAEGLICHER_PRAXIS_GUIDE_UND_TOOL_KOMBINATIONEN.md # Täglicher Workflow-Guide & beste Tool-Kombinationen
 │   ├── 10_LOKALES_GEDAECHTNIS_UND_DEFAULT_CONFIG.md # Lokales Dual-Gedächtnis (MEMORY.md + MCP) & Default-Profile
 │   ├── 11_SYSTEM_LANDKARTE_UND_TOOL_MATRIX.md # Grafische System-Landkarte aller umgesetzten & möglichen Tools
-│   └── 12_GESAMTDOKU_SETUP_VON_SCRATCH.md   # Masterplan für kompletten Neuaufbau (Phase 0 bis 7)
+│   ├── 12_GESAMTDOKU_SETUP_VON_SCRATCH.md   # Masterplan für kompletten Neuaufbau (Phase 0 bis 7)
+│   └── 13_KOMPAKT_SPICKZETTEL_USE_CASES_UND_LAPTOP_REMOTE.md # Kompakt-Spickzettel, Laptop-Remote & 10 Use-Cases
 │
 ├── scripts/                             # 3. Tägliche Betriebs-Skripte
 │   ├── start_agent_session.sh           # Interaktiver Launcher (5 Single-Model Modi + Modus 6 Multi-Model)
 │   ├── sidecar_manager.sh               # Zentraler Sidecar-Manager (alle 8 Sidecars einzeln/kombiniert on/off/toggle)
-│   ├── live_mermaid_sidecar.py          # Dark-Mode Web-Sidecar (Port 4097) für Live-Mermaid-Diagramme & PLAN.md
+│   ├── live_mermaid_sidecar.py          # Dark-Mode Web-Sidecar (Port 4097) mit Smart-Sync ohne Scroll-Reset
+│   ├── sync_to_nextcloud.sh             # Kopiert Dokus & Laptop-Remote-Kit nach ~/Nextcloud/LLM-Remote-Kit/
 │   ├── memory.sh                        # CLI-Steuerung für das lokale Langzeit-Gedächtnis (list/add/search/delete)
 │   ├── mcp_memory_bridge.py             # JSON-RPC 2.0 MCP-Server für lokales SQLite + MEMORY.md Gedächtnis
 │   ├── multimodel_project_workflow.sh   # Großprojekt-Workflow (70B/72B Planer -> 64k Speed -> Q8 Coder -> 70B Audit)
@@ -111,7 +113,7 @@ agent-cli-setup/
 
 ### 1. Einmalige Installation & Verlinkung:
 ```bash
-cd /home/clemi/Projekte/LLM/agent-cli-setup
+cd /home/clemi/Projekte/LLM/agent-cli
 ./setup/01-install-cli-tools.sh
 ./setup/02-install-mcp-playwright.sh
 ./setup/03-link-agent-configs.sh
@@ -139,7 +141,7 @@ cd /home/clemi/Projekte/LLM/agent-cli-setup
 | **`5`** | **🔓 70B Unzensiert / Security** | `llama-speedup/llama3.3-70b-abliterated-speculative` | Port `5002` | **30,0 t/s** (`40,3 GB`) | **`32k` (`32.768`)** |
 | **`6`** | **🏆 Multi-Model Großprojekt-Workflow** | `@planner`=70B(32k), `Build`=Speed(128k), `@coder`=Q8(64k), `@reviewer`=70B | Hybrid | **13–80 t/s** *(Spezialisten)* | **`32k–128k`** |
 | **`7`** | **🖥️ Tmux Split-Studio** | Startet den aktiven Modus links + Sidecar 1 (GPU) & Sidecar 2 (Git) rechts | - | - | - |
-| **`s`** | **🎛️ Sidecar-Manager (1–8)** | Öffnet [`scripts/sidecar_manager.sh`](file:///home/clemi/Projekte/LLM/agent-cli-setup/scripts/sidecar_manager.sh) (alle 8 Sidecars einzeln `on`/`off`/`toggle`) | - | - | - |
+| **`s`** | **🎛️ Sidecar-Manager (1–8)** | Öffnet [`scripts/sidecar_manager.sh`](file:///home/clemi/Projekte/LLM/agent-cli/scripts/sidecar_manager.sh) (alle 8 Sidecars einzeln `on`/`off`/`toggle`) | - | - | - |
 | **`8`** | **🪿 Goose CLI** | Startet eine interaktive Goose-Orchestrator-Session (`32k` Context) | Ollama `11434` | - | `32k` |
 | **`9`** | **🔥/❄️ GPU Power-Profil** | Schaltet zwischen `230W Performance (65% Lüfter)` und `200W Daily Silent` um | - | - | - |
 | **`0`** | **🧹 VRAM-Flush** | Entlädt sofort alle Modelle (Ollama + Port 5002 + ComfyUI + Swap) | - | - | - |
@@ -148,13 +150,13 @@ cd /home/clemi/Projekte/LLM/agent-cli-setup
 
 ## ⚙️ Was macht `start_agent_session.sh` im Hintergrund? (Alle Funktionen im Detail)
 
-Beim Aufruf von [`./scripts/start_agent_session.sh`](file:///home/clemi/Projekte/LLM/agent-cli-setup/scripts/start_agent_session.sh) laufen vor dem Menü automatisch **5 Sicherheits- & Pre-Flight-Funktionen** ab:
+Beim Aufruf von [`./scripts/start_agent_session.sh`](file:///home/clemi/Projekte/LLM/agent-cli/scripts/start_agent_session.sh) laufen vor dem Menü automatisch **5 Sicherheits- & Pre-Flight-Funktionen** ab:
 
 1. **`PATH`-Initialisierung:** Bindet `~/.opencode/bin` und `~/.local/bin` automatisch ein, damit OpenCode & Goose ohne Snap-Konflikte gefunden werden.
 2. **Pre-Flight Check 1–3 (Port-Prüfung):** Prüft live per `curl`, ob **Ollama (`Port 11434`)**, **`llama-speedup` (`Port 5002`)** und **SearXNG (`Port 8081`)** antworten, und zeigt den Status an.
-3. **Pre-Flight Check 4 (Symlink-Selbstheilung):** Prüft, ob `~/.config/opencode/opencode.json` verlinkt ist – falls nicht, führt es automatisch [`setup/03-link-agent-configs.sh`](file:///home/clemi/Projekte/LLM/agent-cli-setup/setup/03-link-agent-configs.sh) aus.
-4. **Pre-Flight Check 5 (Auto-Template- & Kontext-Patch `v4`):** Prüft die Marker-Datei `/tmp/.qwen3_tool_template_patched_v4` und führt bei Bedarf einmalig [`scripts/fix_ollama_tool_templates.sh`](file:///home/clemi/Projekte/LLM/agent-cli-setup/scripts/fix_ollama_tool_templates.sh) aus (repariert Multi-Turn JSON-Tool-Calls und setzt die maximierten Kontexte `128k` / `96k` / `64k`).
+3. **Pre-Flight Check 4 (Symlink-Selbstheilung):** Prüft, ob `~/.config/opencode/opencode.json` verlinkt ist – falls nicht, führt es automatisch [`setup/03-link-agent-configs.sh`](file:///home/clemi/Projekte/LLM/agent-cli/setup/03-link-agent-configs.sh) aus.
+4. **Pre-Flight Check 5 (Auto-Template- & Kontext-Patch `v4`):** Prüft die Marker-Datei `/tmp/.qwen3_tool_template_patched_v4` und führt bei Bedarf einmalig [`scripts/fix_ollama_tool_templates.sh`](file:///home/clemi/Projekte/LLM/agent-cli/scripts/fix_ollama_tool_templates.sh) aus (repariert Multi-Turn JSON-Tool-Calls und setzt die maximierten Kontexte `128k` / `96k` / `64k`).
 5. **Interne Funktion `set_single_model_mode(target_model)` (bei Auswahl `1`–`5`):**
    - Setzt etwaige Multi-Model-Einträge in `configs/agents/*.md` via `multimodel_project_workflow.sh reset` zurück.
    - Räumt den jeweils anderen Backend-Port frei (`--only-speedup` bei Wahl von Ollama; `--only-ollama` bei Wahl von Port 5002).
-   - Schreibt das gewählte Modell gleichzeitig in `"model"` **und** `"small_model"` der [`configs/opencode.json`](file:///home/clemi/Projekte/LLM/agent-cli-setup/configs/opencode.json), sodass während der gesamten Session **0x entladen** werden muss!
+   - Schreibt das gewählte Modell gleichzeitig in `"model"` **und** `"small_model"` der [`configs/opencode.json`](file:///home/clemi/Projekte/LLM/agent-cli/configs/opencode.json), sodass während der gesamten Session **0x entladen** werden muss!

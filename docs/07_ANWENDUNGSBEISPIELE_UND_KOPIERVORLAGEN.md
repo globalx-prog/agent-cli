@@ -8,7 +8,7 @@
 
 ## ⚡ 1. Die 4 eigenen Kurzbefehle (Slash-Commands in OpenCode)
 
-Diese Kurzbefehle sind fest in [`configs/opencode.json`](file:///home/clemi/Projekte/LLM/agent-cli-setup/configs/opencode.json) hinterlegt. Tippe sie einfach direkt in das Eingabefeld von OpenCode:
+Diese Kurzbefehle sind fest in [`configs/opencode.json`](file:///home/clemi/Projekte/LLM/agent-cli/configs/opencode.json) hinterlegt. Tippe sie einfach direkt in das Eingabefeld von OpenCode:
 
 ### Beispiel 1A: Anonyme Websuche über lokales SearXNG (`Port 8081`)
 ```text
@@ -17,13 +17,13 @@ Diese Kurzbefehle sind fest in [`configs/opencode.json`](file:///home/clemi/Proj
 ```text
 /suche Python FastAPI async SQLAlchemy connection pool best practices
 ```
-* **Was passiert:** Ruft sofort [`mcp_searxng_bridge.py`](file:///home/clemi/Projekte/LLM/agent-cli-setup/scripts/mcp_searxng_bridge.py) auf, durchsucht deine lokale Docker-SearXNG-Instanz und liefert eine Zusammenfassung mit Links – ohne Google-Tracking.
+* **Was passiert:** Ruft sofort [`mcp_searxng_bridge.py`](file:///home/clemi/Projekte/LLM/agent-cli/scripts/mcp_searxng_bridge.py) auf, durchsucht deine lokale Docker-SearXNG-Instanz und liefert eine Zusammenfassung mit Links – ohne Google-Tracking.
 
 ---
 
 ### Beispiel 1B: Read-Only Architektur- & Aufgabenplanung (`/plan`)
 ```text
-/plan agent-cli-setup/scripts/ für ein neues Monitoring-Skript healthcheck.py im Coding-Worktree
+/plan agent-cli/scripts/ für ein neues Monitoring-Skript healthcheck.py im Coding-Worktree
 ```
 * **Was passiert:** Schaltet automatisch in den `planner`-Agent (`write: false`, `edit: false`, `bash: false`), liest die Skripte ein und gibt einen fertigen 3-Punkte-Implementierungsplan aus, ohne Dateien zu verändern.
 
@@ -42,7 +42,7 @@ Diese Kurzbefehle sind fest in [`configs/opencode.json`](file:///home/clemi/Proj
 
 ### Beispiel 1D: Unabhängiges Code- & Sicherheits-Review (`/review`)
 ```text
-/review agent-cli-setup/projects/worktrees/coding/vram_check.py
+/review agent-cli/projects/worktrees/coding/vram_check.py
 ```
 * **Was passiert:** Schaltet in den `reviewer`-Agent (Read-Only), liest die Datei ein und prüft sie auf fehlendes Error-Handling (`FileNotFoundError`, `PermissionError`), Sicherheitslücken und Clean Code.
 
@@ -54,7 +54,7 @@ Du kannst entweder unten links mit der **`Tab`-Taste** dauerhaft den aktiven Age
 
 ### Beispiel 2A: `@coder` — Code im isolierten Worktree erstellen & testen
 ```text
-@coder Erstelle im Worktree agent-cli-setup/projects/worktrees/coding/ eine Datei namens vram_check.py, die per Python die GPU-Auslastung aus /sys/class/drm/card0/device/gpu_busy_percent und die Temperatur aus /sys/class/drm/card0/device/hwmon/hwmon6/temp2_input ausliest, sauber mit try/except abfängt und formatiert ausgibt. Führe das Skript danach einmal mit python3 aus.
+@coder Erstelle im Worktree agent-cli/projects/worktrees/coding/ eine Datei namens vram_check.py, die per Python die GPU-Auslastung aus /sys/class/drm/card0/device/gpu_busy_percent und die Temperatur aus /sys/class/drm/card0/device/hwmon/hwmon6/temp2_input ausliest, sauber mit try/except abfängt und formatiert ausgibt. Führe das Skript danach einmal mit python3 aus.
 ```
 * **Ergebnis:** OpenCode zeigt dir das Datei-Diff zur Bestätigung (`edit: ask`) und fragt vor dem Start von `python3` um Freigabe (`bash: ask`).
 
@@ -62,14 +62,14 @@ Du kannst entweder unten links mit der **`Tab`-Taste** dauerhaft den aktiven Age
 
 ### Beispiel 2B: `@tester` — Unit-Tests schreiben & Playwright-Screenshot speichern
 ```text
-@tester Schreibe im Worktree agent-cli-setup/projects/worktrees/testing/ einen pytest-Unit-Test test_vram_check.py für die Datei ../coding/vram_check.py und führe pytest aus. Öffne zusätzlich mit Playwright http://127.0.0.1:8081 und speichere einen Screenshot unter agent-cli-setup/projects/worktrees/testing/searxng_ui.png.
+@tester Schreibe im Worktree agent-cli/projects/worktrees/testing/ einen pytest-Unit-Test test_vram_check.py für die Datei ../coding/vram_check.py und führe pytest aus. Öffne zusätzlich mit Playwright http://127.0.0.1:8081 und speichere einen Screenshot unter agent-cli/projects/worktrees/testing/searxng_ui.png.
 ```
 
 ---
 
 ### Beispiel 2C: `@reviewer` — Git-Diff vor dem Merge auditieren
 ```text
-@reviewer Analysiere alle Änderungen im Verzeichnis agent-cli-setup/projects/worktrees/coding/ und erstelle eine kurze Checkliste, ob der Code sicher in den main-Branch gemerged werden kann.
+@reviewer Analysiere alle Änderungen im Verzeichnis agent-cli/projects/worktrees/coding/ und erstelle eine kurze Checkliste, ob der Code sicher in den main-Branch gemerged werden kann.
 ```
 
 ---
@@ -128,7 +128,7 @@ Wenn du eigene Server, Docker-Container, Firewall-Regeln oder Skripte auf Schwac
 
 ## 🖥️ 5. Terminal-Direktbefehle (Außerhalb von OpenCode)
 
-Diese Befehle führst du direkt in deiner normalen Linux-Bash aus (`/home/clemi/Projekte/LLM/agent-cli-setup`):
+Diese Befehle führst du direkt in deiner normalen Linux-Bash aus (`/home/clemi/Projekte/LLM/agent-cli`):
 
 ### A. Blitzschnelle SearXNG-Suche direkt im Terminal (ohne LLM)
 ```bash
@@ -167,14 +167,14 @@ Diese Befehle führst du direkt in deiner normalen Linux-Bash aus (`/home/clemi/
 
 ### A. Vom Laptop (persistente Tmux-Session über SSH)
 ```bash
-ssh clemi@100.x.y.z -t "/home/clemi/Projekte/LLM/agent-cli-setup/scripts/remote_agent.sh tmux"
+ssh clemi@100.x.y.z -t "/home/clemi/Projekte/LLM/agent-cli/scripts/remote_agent.sh tmux"
 ```
 *(Tipp in Tmux: Mit `Strg+B` und danach `D` trennst du die Verbindung, während der Agent im Hintergrund weiterarbeitet!)*
 
 ### B. Vom Smartphone im Browser (Touch-Bedienung über `opencode web`)
 1. Einmalig auf `clemi-pc` als Systemstart-Dienst aktivieren (oder manuell per `remote_agent.sh web`):
    ```bash
-   /home/clemi/Projekte/LLM/agent-cli-setup/scripts/autostart_remote_service.sh enable
+   /home/clemi/Projekte/LLM/agent-cli/scripts/autostart_remote_service.sh enable
    ```
 2. Auf dem Handy (bei aktivem Tailscale) im Browser öffnen:
    ```text
@@ -189,26 +189,26 @@ Starte im Terminal den Multi-Model-Modus (`./scripts/multimodel_project_workflow
 
 ### Phase 1: Architektur & `PLAN.md` mit 70B/72B/80B erstellen
 ```text
-@planner Analysiere die bestehende Struktur in agent-cli-setup/scripts/ und erstelle eine modulare Architektur-Spezifikation mit einer 4-Punkte-Checkliste für ein neues System-Health-Dashboard. Fass die Punkte präzise zusammen.
+@planner Analysiere die bestehende Struktur in agent-cli/scripts/ und erstelle eine modulare Architektur-Spezifikation mit einer 4-Punkte-Checkliste für ein neues System-Health-Dashboard. Fass die Punkte präzise zusammen.
 ```
 
 ### Phase 2: Großer 64k-Kontext & Grundgerüst mit `qwen3-coder-speed` (64k Ctx)
 ```text
-Lies alle relevanten Skripte in agent-cli-setup/scripts/ ein, erstelle im Worktree agent-cli-setup/projects/worktrees/coding/ eine PLAN.md mit den 4 Schritten und implementiere direkt das Grundgerüst von Schritt 1 und 2.
+Lies alle relevanten Skripte in agent-cli/scripts/ ein, erstelle im Worktree agent-cli/projects/worktrees/coding/ eine PLAN.md mit den 4 Schritten und implementiere direkt das Grundgerüst von Schritt 1 und 2.
 ```
 *(Danach `/compact` tippen, um den Kontext aufzuräumen).*
 
 ### Phase 3: Q8-Feinschliff & E2E-Tests mit `qwen3-coder-quality` (`@coder` & `@tester`)
 ```text
-@coder Vervollständige Schritt 3 und 4 aus agent-cli-setup/projects/worktrees/coding/PLAN.md mit sauberem Type-Hinting und Error-Handling.
+@coder Vervollständige Schritt 3 und 4 aus agent-cli/projects/worktrees/coding/PLAN.md mit sauberem Type-Hinting und Error-Handling.
 ```
 ```text
-@tester Schreibe im Worktree agent-cli-setup/projects/worktrees/testing/ passende pytest-Tests für die neuen Module aus ../coding/ und führe pytest aus.
+@tester Schreibe im Worktree agent-cli/projects/worktrees/testing/ passende pytest-Tests für die neuen Module aus ../coding/ und führe pytest aus.
 ```
 
 ### Phase 4: Unabhängiges Vier-Augen-Audit mit `Llama 3.3 70B Abliterated` (`@reviewer`)
 ```text
-/review agent-cli-setup/projects/worktrees/coding/
+/review agent-cli/projects/worktrees/coding/
 ```
 *(Hier prüft ein 70B-Llama-Modell den Code des Qwen-Coders auf blinde Flecken, Race Conditions und Sicherheitslücken!)*
 

@@ -5,7 +5,7 @@ set -eo pipefail
 # 🌳 Git Worktrees Initialisierung für Multi-Agenten
 # ==============================================================================
 # Nutzung:
-#   ./scripts/setup_worktrees.sh                     -> Nutzt agent-cli-setup/projects/main
+#   ./scripts/setup_worktrees.sh                     -> Nutzt agent-cli/projects/main
 #   ./scripts/setup_worktrees.sh /pfad/zum/git-repo  -> Nutzt ein bestehendes Git-Projekt
 # ==============================================================================
 

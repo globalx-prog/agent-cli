@@ -1,0 +1,28 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "ollama/qwen3-coder-quality",
+  "small_model": "ollama/qwen3-coder-quality",
+  "provider": {
+    "ollama": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Remote W7800 48GB via Tailscale (Port 11434)",
+      "options": {
+        "baseURL": "http://100.x.y.z:11434/v1"
+      },
+      "models": {
+        "qwen3-coder-quality": {
+          "name": "Qwen 3 Coder Quality 30B MoE (Q8_0 - 62.7 t/s, 64k Ctx)",
+          "limit": { "context": 65536, "output": 16384 }
+        },
+        "qwen3-coder-speed": {
+          "name": "Qwen 3 Coder Speed 30B MoE (Q4_K_M - 80.6 t/s, 128k Ultra-Ctx)",
+          "limit": { "context": 131072, "output": 16384 }
+        },
+        "qwen3.8-35b-distill": {
+          "name": "Qwen 3.8 Distill 35B (Q6_K - 66.6 t/s, 96k Ctx)",
+          "limit": { "context": 98304, "output": 16384 }
+        }
+      }
+    }
+  }
+}
