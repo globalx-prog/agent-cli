@@ -95,18 +95,30 @@ Du hast vom Laptop aus **3 Wege** (Voraussetzung: Tailscale ist auf dem Laptop a
 * Öffne **VS Code** auf deinem Laptop -> Installiere die Extension **`Remote - SSH`** -> Verbinde dich mit `clemi@<TAILSCALE_IP_VON_CLEMI_PC>` -> Öffne den Ordner `/home/clemi/Projekte/LLM`.
 * Starte unten im integrierten VS-Code-Terminal `./agent-cli/scripts/start_agent_session.sh`. Du bedienst OpenCode im Terminal und siehst alle Datei-Diffs grafisch auf dem Laptop!
 
-### Weg 3 (Lokale Dateien auf dem Laptop bearbeiten, aber die W7800 auf `clemi-pc` als Gehirn nutzen)
-Wenn das Projekt lokal auf der SSD deines Laptops liegt, installierst du OpenCode auf dem Laptop (`curl -fsSL https://opencode.ai/install | bash`) und nutzt die vorbereitete Laptop-Konfiguration aus deinem **Nextcloud-Ordner**!
+### Weg 3 (Lokale Projekte auf der Laptop-SSD bearbeiten + AMD W7800 auf `clemi-pc` als GPU nutzen!)
+**Wie sinnvoll ist das?**  
+**Extrem sinnvoll!** Wenn du ein Projekt direkt auf der SSD deines Laptops hast (z. B. ein eigenes Repo oder Skripte auf dem Laptop), willst du, dass OpenCode die **lokalen Dateien auf dem Laptop** liest/editiert und lokale Tests auf dem Laptop ausführt – aber die **Rechenarbeit (30B Q8 mit `64k`, Speed mit `128k` oder 72B Speculative mit `33,6 t/s`) komplett auf der AMD Radeon PRO W7800 (48 GB) von `clemi-pc`** stattfindet!
 
-#### ☁️ Fertiges Nextcloud-Remote-Kit (`sync_to_nextcloud.sh`)
-Wir haben in [`agent-cli/scripts/sync_to_nextcloud.sh`](file:///home/clemi/Projekte/LLM/agent-cli/scripts/sync_to_nextcloud.sh) ein Skript angelegt, das dir alle wichtigen Übersichten, den Spickzettel sowie fertige Laptop-Startskripte nach **`/home/clemi/Nextcloud/LLM-Remote-Kit/`** kopiert:
-```bash
-/home/clemi/Projekte/LLM/agent-cli/scripts/sync_to_nextcloud.sh
-```
-Dadurch hast du auf deinem Laptop (und Handy) über die Nextcloud-Synchronisation immer automatisch:
-1. Den kompletten Dokumentations-Satz (`KOMPAKT_SPICKZETTEL_UND_USE_CASES.md`, `SYSTEM_LANDKARTE_UND_TOOL_MATRIX.md`, `TAEGLICHER_PRAXIS_GUIDE.md`, `GESAMTDOKU_SETUP_VON_SCRATCH.md`),
-2. Ein fertiges Laptop-Startskript (`laptop-connect-ssh.sh`),
-3. Eine fertige `laptop-opencode.json` für lokale Laptop-Projekte mit Remote-W7800-GPU.
+#### ☁️ Wie das neue Nextcloud-Remote-Kit (`sync_to_nextcloud.sh`) das komplett automatisiert:
+Weil auf `clemi-pc` die Dienste `llama-speedup` (`Port 5002`) und `SearXNG` (`Port 8081`) aus Sicherheitsgründen nur an `127.0.0.1` gebunden sind, nutzt unser Laptop-Launcher (`laptop-local-opencode.sh`) einen **automatischen, verschlüsselten SSH-Port-Tunnel über Tailscale** (`11434`, `5002`, `8081`).
+Dadurch stehen dir auf dem Laptop in jedem lokalen Ordner **1:1 alle 5 Modi, alle `@Subagenten`, die `72B Speculative`-Modelle, `/suche` (SearXNG) und `/merke` (Gedächtnis)** zur Verfügung!
+
+1. **Einmalig auf `clemi-pc` im Terminal ausführen (kopiert das Kit inkl. deiner echten Tailscale-IP nach `~/Nextcloud/LLM-Remote-Kit/`):**
+   ```bash
+   /home/clemi/Projekte/LLM/scripts/sync_to_nextcloud.sh
+   ```
+2. **Einmalig auf deinem Laptop im synchronisierten Nextcloud-Ordner ausführen:**
+   ```bash
+   cd ~/Nextcloud/LLM-Remote-Kit
+   ./install-on-laptop.sh
+   ```
+   *(Installiert OpenCode auf dem Laptop, richtet `@planner`, `@coder`, `@tester`, `@reviewer`, SearXNG-MCP, Memory-MCP und die `laptop-opencode.json` ein und legt den globalen Befehl **`opencode-laptop`** an).*
+3. **Tägliche Nutzung auf dem Laptop (in jedem beliebigen lokalen Projektordner auf dem Laptop!):**
+   ```bash
+   cd ~/Projekte/mein-laptop-projekt
+   opencode-laptop
+   ```
+   ➔ Baut im Hintergrund automatisch den Tunnel zur W7800 auf `clemi-pc` auf, lässt dich zwischen **Modus 1 (`64k Q8`) bis Modus 5 (`70B/72B Speculative`)** wählen und arbeitet direkt auf deinen lokalen Laptop-Dateien!
 
 ---
 
