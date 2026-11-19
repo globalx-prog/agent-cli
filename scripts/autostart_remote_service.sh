@@ -45,7 +45,7 @@ show_status() {
     printf "  %-28s | %-18s | %s\n" "Docker Daemon (Container)" "${DK_EN}" "${DK_ACT}"
 
     # 4. SearXNG (Port 8081)
-    if curl -s -m 2 http://127.0.0.1:8081 >/dev/null 2>&1; then
+    if curl -sf --noproxy '*' -m 2 http://127.0.0.1:8081 >/dev/null 2>&1; then
         SX_ACT="active (Port 8081)"
     else
         SX_ACT="inactive"
@@ -53,7 +53,7 @@ show_status() {
     printf "  %-28s | %-18s | %s\n" "SearXNG Suche (Docker)" "unless-stopped" "${SX_ACT}"
 
     # 5. llama-speedup (Port 5002)
-    if curl -s -m 2 http://127.0.0.1:5002/running >/dev/null 2>&1; then
+    if curl -sf --noproxy '*' -m 2 http://127.0.0.1:5002/running >/dev/null 2>&1; then
         SP_ACT="active (Port 5002)"
     else
         SP_ACT="inactive"

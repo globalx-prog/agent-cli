@@ -34,9 +34,9 @@ fi
 # 3. Ollama API Test
 echo -e "\n[3] Ollama API (Port 11434):"
 TS_IP="$(tailscale ip -4 2>/dev/null || echo '127.0.0.1')"
-if curl -s -m 2 http://127.0.0.1:11434/api/version | grep -q "version"; then
+if curl -sf --noproxy '*' -m 2 http://127.0.0.1:11434/api/version | grep -q "version"; then
     echo "✅ Ollama API antwortet auf 127.0.0.1:11434."
-elif curl -s -m 2 "http://${TS_IP}:11434/api/version" | grep -q "version"; then
+elif curl -sf --noproxy '*' -m 2 "http://${TS_IP}:11434/api/version" | grep -q "version"; then
     echo "✅ Ollama API antwortet auf Tailscale ${TS_IP}:11434."
 else
     echo "⚠️ Ollama API antwortet aktuell nicht auf Port 11434."
@@ -44,19 +44,26 @@ fi
 
 # 4. llama-speedup (Speculative Decoding Proxy Port 5002)
 echo -e "\n[4] llama-speedup Speculative Proxy (Port 5002):"
-if curl -s -m 2 http://127.0.0.1:5002/running >/dev/null 2>&1; then
+if curl -sf --noproxy '*' -m 2 http://127.0.0.1:5002/running >/dev/null 2>&1; then
     echo "✅ llama-speedup antwortet auf 127.0.0.1:5002."
 else
     echo "ℹ️ llama-speedup auf Port 5002 im Standby."
 fi
 
-# 5. MCP SearXNG Bridge Selbsttest
-echo -e "\n[5] Lokaler MCP SearXNG Bridge Protokoll-Test (JSON-RPC 2.0):"
+# 5. MCP SearXNG & Local-Memory Bridge Selbsttest
+echo -e "\n[5] Lokale MCP-Server Protokoll-Tests (JSON-RPC 2.0):"
 MCP_OUT=$(printf '{"jsonrpc":"2.0","id":1,"method":"initialize"}\n{"jsonrpc":"2.0","method":"notifications/initialized"}\n{"jsonrpc":"2.0","id":2,"method":"tools/list"}\n' | python3 "${BASE_DIR}/scripts/mcp_searxng_bridge.py")
 if echo "$MCP_OUT" | grep -q "searxng_search"; then
     echo "✅ MCP SearXNG Bridge antwortet normgerecht (MCP 2024-11-05)."
 else
     echo "❌ Fehler im MCP SearXNG Bridge!"
+fi
+
+MEM_OUT=$(printf '{"jsonrpc":"2.0","id":1,"method":"initialize"}\n{"jsonrpc":"2.0","method":"notifications/initialized"}\n{"jsonrpc":"2.0","id":2,"method":"tools/list"}\n' | python3 "${BASE_DIR}/scripts/mcp_memory_bridge.py")
+if echo "$MEM_OUT" | grep -q "memory_save"; then
+    echo "✅ MCP Local-Memory Bridge antwortet normgerecht (SQLite + MEMORY.md)."
+else
+    echo "❌ Fehler im MCP Local-Memory Bridge!"
 fi
 
 # 6. Git Worktrees Check

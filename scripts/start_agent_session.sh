@@ -35,21 +35,21 @@ echo "======================================================================"
 
 # Pre-flight Check 1: Ollama
 TS_IP="$(tailscale ip -4 2>/dev/null || echo '127.0.0.1')"
-if curl -s -m 2 http://127.0.0.1:11434/api/version >/dev/null 2>&1 || curl -s -m 2 "http://${TS_IP}:11434/api/version" >/dev/null 2>&1; then
+if curl -sf --noproxy '*' -m 2 http://127.0.0.1:11434/api/version >/dev/null 2>&1 || curl -sf --noproxy '*' -m 2 "http://${TS_IP}:11434/api/version" >/dev/null 2>&1; then
     echo "✅ [Port 11434] Ollama ist bereit."
 else
     echo "⚠️ [Port 11434] Ollama antwortet nicht (Start via: sudo systemctl start ollama)"
 fi
 
 # Pre-flight Check 2: llama-speedup (Speculative Decoding)
-if curl -s -m 2 http://127.0.0.1:5002/running >/dev/null 2>&1; then
+if curl -sf --noproxy '*' -m 2 http://127.0.0.1:5002/running >/dev/null 2>&1; then
     echo "✅ [Port 5002]  llama-speedup (Speculative Decoding Proxy) ist aktiv."
 else
     echo "ℹ️ [Port 5002]  llama-speedup im Standby (Start bei Bedarf in llm-optimierungen/llm-speedup/)."
 fi
 
 # Pre-flight Check 3: SearXNG
-if curl -s -m 2 http://127.0.0.1:8081 >/dev/null 2>&1; then
+if curl -sf --noproxy '*' -m 2 http://127.0.0.1:8081 >/dev/null 2>&1; then
     echo "✅ [Port 8081]  Lokale SearXNG Privatsuche ist aktiv."
 else
     echo "ℹ️ [Port 8081]  SearXNG nicht erreichbar (Websuche eingeschränkt)."
