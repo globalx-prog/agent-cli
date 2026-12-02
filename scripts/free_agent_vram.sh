@@ -6,23 +6,26 @@ set -eo pipefail
 # ==============================================================================
 # Verhindert VRAM-Kollisionen (48 GB Limit) beim Wechsel zwischen:
 #   - Ollama (Port 11434)
+#   - Strata HIP (Port 8080, Qwen3.8-Flash-Next 125B)
 #   - llama-speedup / llama-swap (Port 5002 Speculative Decoding)
 #   - ComfyUI (Port 8188)
 #
 # Optionen:
-#   --only-ollama   Entlädt nur Ollama-Modelle (macht Platz für llama-speedup)
-#   --only-speedup  Entlädt nur llama-speedup auf Port 5002 (macht Platz für Ollama)
-#   --all           Vollständige Bereinigung (Ollama + llama-speedup + ComfyUI + Swap)
+#   --for-ollama / --only-speedup  Entlädt llama-speedup & Strata (macht Platz für Ollama)
+#   --for-strata                   Entlädt Ollama & llama-speedup (macht Platz für Strata)
+#   --for-speedup / --only-ollama  Entlädt Ollama & Strata (macht Platz für llama-speedup)
+#   --all                          Vollständige Bereinigung aller Backends
 # ==============================================================================
 
 MODE="all"
 for arg in "$@"; do
     case "$arg" in
-        --only-ollama)  MODE="ollama" ;;
-        --only-speedup) MODE="speedup" ;;
-        --all)          MODE="all" ;;
+        --for-speedup|--only-ollama)  MODE="for-speedup" ;;
+        --for-ollama|--only-speedup)  MODE="for-ollama" ;;
+        --for-strata)                 MODE="for-strata" ;;
+        --all)                        MODE="all" ;;
         -h|--help)
-            echo "Nutzung: $0 [--only-ollama | --only-speedup | --all]"
+            echo "Nutzung: $0 [--for-ollama | --for-strata | --for-speedup | --all]"
             exit 0
             ;;
     esac
@@ -59,21 +62,43 @@ unload_speedup() {
     fi
 }
 
-if [ "$MODE" = "ollama" ]; then
-    unload_ollama
-elif [ "$MODE" = "speedup" ]; then
-    unload_speedup
-else
-    unload_speedup
-    MASTER_FREE="/home/clemi/Projekte/LLM/image-video-setup/scripts/free_vram.sh"
-    if [ -x "$MASTER_FREE" ]; then
-        echo "▶ Rufe zentrales System-Bereinigungsskript (free_vram.sh) auf..."
-        "$MASTER_FREE"
-        exit 0
+unload_strata() {
+    echo "▶ [Strata] Prüfe Strata HIP Server (Port 8080)..."
+    if pgrep -f "strata-server|strata launch" >/dev/null 2>&1; then
+        pkill -TERM -f "strata-server|strata launch" 2>/dev/null || true
+        sleep 1
+        echo "  ✓ Strata HIP Server gestoppt & VRAM/RAM freigegeben."
     else
-        unload_ollama
+        echo "  ℹ Strata nicht aktiv."
     fi
-fi
+}
+
+case "$MODE" in
+    for-ollama)
+        unload_speedup
+        unload_strata
+        ;;
+    for-strata)
+        unload_ollama
+        unload_speedup
+        ;;
+    for-speedup)
+        unload_ollama
+        unload_strata
+        ;;
+    *)
+        unload_speedup
+        unload_strata
+        MASTER_FREE="/home/clemi/Projekte/LLM/image-video-setup/scripts/free_vram.sh"
+        if [ -x "$MASTER_FREE" ]; then
+            echo "▶ Rufe zentrales System-Bereinigungsskript (free_vram.sh) auf..."
+            "$MASTER_FREE"
+            exit 0
+        else
+            unload_ollama
+        fi
+        ;;
+esac
 
 echo -e "\n✅ Bereinigung abgeschlossen. Aktueller Hardware-Status:"
 if [ -x "/home/clemi/Projekte/LLM/scripts/gpu-status.sh" ]; then

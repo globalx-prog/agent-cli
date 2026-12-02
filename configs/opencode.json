@@ -1,7 +1,7 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "model": "ollama/qwen3-coder-speed",
-  "small_model": "ollama/qwen3-coder-speed",
+  "model": "ollama/qwen3.8-27b-daily",
+  "small_model": "ollama/qwen3.8-27b-daily",
   "instructions": [
     "/home/clemi/Projekte/LLM/agent-cli/configs/MEMORY.md"
   ],
@@ -13,39 +13,46 @@
         "baseURL": "http://127.0.0.1:11434/v1"
       },
       "models": {
-        "qwen3-coder-quality": {
-          "name": "Qwen 3 Coder Quality 30B MoE (Q8_0 - 62.7 t/s, 64k Max-Ctx, ~35.5 GB VRAM)",
+        "qwen3.8-27b-daily": {
+          "name": "Qwen 3.8 27B Daily Driver (Q8_0 - ~52 t/s, LCB v6 90.3%, 128k VRAM)",
           "limit": {
-            "context": 65536,
+            "context": 131072,
             "output": 16384
           }
         },
-        "qwen3-coder-speed": {
-          "name": "Qwen 3 Coder Speed 30B MoE (Q4_K_M - 80.6 t/s, 128k Ultra-Kontext, ~24.5 GB VRAM)",
+        "inkling-2-mini-fast": {
+          "name": "Inkling 2 Mini Looped MoE (Q6_K - 3x Loop, SWE-Verified 79.2%, 128k VRAM)",
+          "limit": {
+            "context": 131072,
+            "output": 16384
+          }
+        },
+        "caveling-2-mini-fast": {
+          "name": "Caveling 2 Mini Fast Looped (Q6_K - ~65-85 t/s ohne Over-Thinking, 128k VRAM)",
+          "limit": {
+            "context": 131072,
+            "output": 16384
+          }
+        },
+        "gemma4-31b-daily": {
+          "name": "Gemma 4 31B Mathe & Algorithmik (Q6_K - ~48 t/s, AIME 89%, 128k VRAM)",
           "limit": {
             "context": 131072,
             "output": 16384
           }
         },
         "qwen3.8-35b-distill": {
-          "name": "Qwen 3.8 Distill 35B (Q6_K - 66.6 t/s, 96k Langkontext & Architektur, ~33 GB VRAM)",
+          "name": "Qwen 3.8 Distill 35B-A3B (Q6_K - 66.6 t/s, 96k Allround & Architektur)",
           "limit": {
             "context": 98304,
             "output": 16384
           }
         },
-        "deepseek-r1-70b-speed": {
-          "name": "DeepSeek R1 Distill 70B (IQ4_XS - 13.1 t/s, 32k Ctx Deep Reasoning <think>)",
+        "qwen3-coder-speed": {
+          "name": "Qwen 3 Coder Speed 30B MoE (Q4_K_M - 78.9 t/s, 128k Ctx, nur ~21 GB VRAM)",
           "limit": {
-            "context": 32768,
+            "context": 131072,
             "output": 16384
-          }
-        },
-        "llama3.3-70b-speed": {
-          "name": "Llama 3.3 70B Speed (IQ4_XS - 32k Ctx Allround & Agenten)",
-          "limit": {
-            "context": 32768,
-            "output": 8192
           }
         },
         "llama3.3-70b-abliterated-speed": {
@@ -55,25 +62,35 @@
             "output": 8192
           }
         },
-        "qwen2.5-72b-speed": {
-          "name": "Qwen 2.5 72B Speed (IQ4_XS - 32k Ctx Starkes Allround-Modell)",
+        "mistral-large-123b": {
+          "name": "Mistral Large 123B Hybrid (Q4_K_M - ~14 t/s, 32k Ctx Mehrsprachige Prosa)",
           "limit": {
             "context": 32768,
-            "output": 8192
-          }
-        },
-        "qwen3-obliterated": {
-          "name": "Qwen 3 Obliterated 27B (Q4_K_M - 64k Ctx Security & Pentesting)",
-          "limit": {
-            "context": 65536,
             "output": 8192
           }
         },
         "qwen2.5vl:7b": {
-          "name": "Qwen 2.5 VL 7B (Q4_K_M - 32k Ctx Vision & Bildanalyse)",
+          "name": "Qwen 2.5 VL 7B (Q4_K_M - 89.3 t/s, 32k Ctx Vision, Screenshots & OCR)",
           "limit": {
             "context": 32768,
             "output": 8192
+          }
+        }
+      }
+    },
+    "strata": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Local Strata HIP (Qwen3.8-Flash-Next 125B Port 8080)",
+      "options": {
+        "baseURL": "http://127.0.0.1:8080/v1"
+      },
+      "models": {
+        "strata": {
+          "name": "Qwen 3.8 Flash-Next 125B Hard Mode (IQ3_S Strata HIP - ~45-80 t/s, LCB v6 91.9%, 128k Ctx)",
+          "limit": {
+            "context": 131072,
+            "input": 114688,
+            "output": 16384
           }
         }
       }
@@ -85,38 +102,10 @@
         "baseURL": "http://127.0.0.1:5002/v1"
       },
       "models": {
-        "qwen2.5-72b-speculative": {
-          "name": "Qwen 2.5 72B Speculative (33.6 t/s mit 0.5B Draft - 32k Max-VRAM Ctx)",
-          "limit": {
-            "context": 32768,
-            "output": 8192
-          }
-        },
-        "llama3.3-70b-speculative": {
-          "name": "Llama 3.3 70B Speculative (25.6 t/s mit 1B Draft - 32k Max-VRAM Ctx)",
-          "limit": {
-            "context": 32768,
-            "output": 8192
-          }
-        },
         "llama3.3-70b-abliterated-speculative": {
-          "name": "Llama 3.3 70B Abliterated Speculative (30.0 t/s Unzensiert - 32k Max-VRAM Ctx)",
+          "name": "Llama 3.3 70B Abliterated Speculative (30.0 t/s Unzensiert + 1B Draft - 32k VRAM)",
           "limit": {
             "context": 32768,
-            "output": 8192
-          }
-        },
-        "deepseek-r1-70b-speculative": {
-          "name": "DeepSeek R1 70B N-Gram Speculative (14.0 t/s, 40k Max-VRAM Ctx, 0 MB Draft)",
-          "limit": {
-            "context": 40960,
-            "output": 16384
-          }
-        },
-        "qwen2.5-coder-32b-speculative": {
-          "name": "Qwen 2.5 Coder 32B Speculative (~60 t/s mit 1.5B Draft - 64k Kontext)",
-          "limit": {
-            "context": 65536,
             "output": 8192
           }
         }
