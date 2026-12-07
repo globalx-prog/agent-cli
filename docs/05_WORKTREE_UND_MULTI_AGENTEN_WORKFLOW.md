@@ -39,44 +39,45 @@ cd /home/clemi/Projekte/LLM/agent-cli
 
 Du kannst jedes größere Projekt auf zwei Arten durch die Worktrees steuern:
 
-### Variante A: Single-Model-Durchlauf (Modi 1–5 — 0s Wechselzeit)
+### Variante A: Single-Model-Durchlauf (Modi 1–6 — 0s Wechselzeit)
 * **Wann nutzen:** Für normale Features und schnelle Iterationen.
-* **Modell-Empfehlung für großen Kontext:** **Modus 2 (`ollama/qwen3-coder-speed` mit `64k Kontext` & `80,6 t/s`)** oder **Modus 1 (`ollama/qwen3-coder-quality` Q8_0 mit `62,7 t/s`)**.
+* **Modell-Empfehlung für großen Kontext:** **Modus 1 (`strata/qwen4-35b-a3b` mit `131k Kontext` & `91,9 t/s`)** oder **Modus 3 (`ollama/qwen3-coder-speed` mit `64k Kontext` & `74,6 t/s`)**.
 * **Vorteil:** Alle Rollen (`@planner`, `@coder`, `@tester`, `@reviewer`) nutzen dasselbe Modell im VRAM – **0,0 Sekunden Wartezeit** beim Rollenwechsel!
 
 ---
 
-### Variante B: Multi-Model-Großprojekt-Ablauf (Modus 6 / `multimodel_project_workflow.sh`)
+### Variante B: Multi-Model-Großprojekt-Ablauf (Modus 7 / `multimodel_project_workflow.sh`)
 * **Wann nutzen:** Für komplexe Großprojekte, neue Architekturen und sicherheitskritischen Code.
 * **Prinzip:** Jede Projektphase nutzt das dafür stärkste Spezialmodell – und das abschließende Review erfolgt im **echten Vier-Augen-Prinzip durch eine zweite Modellfamilie (Llama 70B prüft Qwen-Code)**!
+* **Pipeline-Reihenfolge (`pipeline`-Unterbefehl):** P1 `strata/qwen3.8-flash-next` (`:8080`) → P2 `strata/inkling-2-mini` (`:8080`) → P3 `ollama/qwen3-coder-speed` (`:11434`) → P4 `llama-speedup/llama3.3-70b-abliterated-speculative` (`:5002`); P1→P2 bleibt im Strata-Proxy, zwischen P2→P3 und P3→P4 räumt `free_agent_vram.sh --for-ollama` bzw. `--for-speedup` den VRAM frei.
 
 #### 1-Klick-kopierbares ASCII-Ablaufdiagramm (Großprojekt-Pipeline)
 
 ```text
 +===================================================================================+
 | SCHRITT 1: ARCHITEKTUR & PLAN.md (@planner)                                       |
-| Modell:    Qwen 2.5 72B Speculative (Port 5002) / DeepSeek R1 70B / Next 80B      |
+| Modell:    strata/qwen3.8-flash-next (125B | Port 8080 | 57,0 t/s)               |
 | Aktion:    Analysiert Projektstruktur & schreibt modulare Checkliste in PLAN.md   |
 +-----------------------------------------+-----------------------------------------+
-                                          | (VRAM-Wechsel ~12s)
+                                          | (kein Backend-Wechsel: Strata-Proxy bleibt aktiv)
                                           v
 +===================================================================================+
-| SCHRITT 2: 64k GROSSKONTEXT-ANALYSE & GRUNDGERÜST (Build im coding/-Worktree)     |
-| Modell:    ollama/qwen3-coder-speed (Q4_K_M | 64.536 Tokens Kontext! | 80,6 t/s)  |
-| Aktion:    Liest bis zu 64k Tokens Code ein & erstellt alle Module laut PLAN.md   |
+| SCHRITT 2: 131k GROSSKONTEXT-ANALYSE & GRUNDGERÜST (Build im coding/-Worktree)    |
+| Modell:    strata/inkling-2-mini (SQv2-20 Looped MoE | 131.072 Ctx | Vision)    |
+| Aktion:    Liest bis zu 131k Tokens Code ein & erstellt alle Module laut PLAN.md  |
 +-----------------------------------------+-----------------------------------------+
-                                          | (VRAM-Wechsel ~10s)
+                                          | (free_agent_vram.sh --for-ollama)
                                           v
 +===================================================================================+
-| SCHRITT 3: Q8 PRÄZISIONS-CODING & E2E-TESTS (@coder & @tester)                    |
-| Modell:    ollama/qwen3-coder-quality (Q8_0 verlustfrei | 62,7 t/s + Playwright)  |
+| SCHRITT 3: E2E-TESTS & FEINSCHLIFF (@tester & @coder)                            |
+| Modell:    ollama/qwen3-coder-speed (74,6 t/s + Playwright E2E)                 |
 | Aktion:    Feinschliff im coding/-Worktree + pytest & /webtest im testing/-Tree   |
 +-----------------------------------------+-----------------------------------------+
-                                          | (VRAM-Wechsel ~14s)
+                                          | (free_agent_vram.sh --for-speedup)
                                           v
 +===================================================================================+
 | SCHRITT 4: UNABHÄNGIGES 70B VIER-AUGEN-REVIEW (@reviewer im review/-Worktree)     |
-| Modell:    llama3.3-70b-abliterated (Zweite Modellfamilie: Llama 70B statt Qwen!) |
+| Modell:    llama3.3-70b-abliterated-spec (Llama 70B statt Qwen! | 16,7 t/s)       |
 | Aktion:    Prüft git diff main..agent/coding unzensiert auf Bugs & Security       |
 +-----------------------------------------+-----------------------------------------+
                                           |
@@ -91,9 +92,9 @@ Du kannst jedes größere Projekt auf zwei Arten durch die Worktrees steuern:
 
 ```mermaid
 flowchart TD
-    S1["1. Architektur & PLAN.md (@planner)<br/>Modell: Qwen 72B Speculative / DeepSeek 70B / Next 80B"]
-    S2["2. 64k Grosskontext & Geruest (Build)<br/>Modell: qwen3-coder-speed (64k Ctx, 80.6 t/s)<br/>Worktree: projects/worktrees/coding"]
-    S3["3. Q8 Feinschliff & Playwright-Tests (@coder / @tester)<br/>Modell: qwen3-coder-quality (Q8_0, 62.7 t/s)<br/>Worktree: projects/worktrees/testing"]
+    S1["1. Architektur & PLAN.md (@planner)<br/>Modell: strata/qwen3.8-flash-next (125B IQ4_XS, Proxy Port 8080, 57,0 t/s)"]
+    S2["2. 131k Grosskontext & Geruest (Build)<br/>Modell: strata/inkling-2-mini (SQv2-20 Looped MoE, 131k Ctx)<br/>Worktree: projects/worktrees/coding"]
+    S3["3. Playwright-Tests & Feinschliff (@tester / @coder)<br/>Modell: ollama/qwen3-coder-speed (74,6 t/s)<br/>Worktree: projects/worktrees/testing"]
     S4["4. Vier-Augen-Audit durch 2. Modellfamilie (@reviewer)<br/>Modell: Llama 3.3 70B Abliterated<br/>Worktree: projects/worktrees/review"]
     S5["5. Merge in main & Push zu Git-Remotes"]
 

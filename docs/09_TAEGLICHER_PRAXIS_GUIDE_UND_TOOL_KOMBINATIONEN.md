@@ -15,20 +15,20 @@
 | 1. Schnelle Wissensfrage, Textentwurf      | 🌐 Open WebUI (Port 3000)            |
 |    oder Chat vom Handy ohne Dateizugriff   |    + SearXNG Websuche                |
 +--------------------------------------------+--------------------------------------+
-| 2. Tägliches Programmieren, Bugfixing,     | 💻 OpenCode -> Modus 1 (Quality 64k) |
-|    Skripte schreiben (1 bis 10 Dateien)    |    qwen3-coder-quality (Q8, 62.7 t/s)|
+| 2. Tägliches Programmieren, Bugfixing,     |💻 OpenCode -> Modus 1 (Daily 131k)   |
+|    Skripte schreiben (1 bis 10 Dateien)    |  strata/qwen4-35b-a3b (Multimodal)  |
 +--------------------------------------------+--------------------------------------+
-| 3. Riesiges Repo durchsuchen (20+ Dateien) | ⚡ OpenCode -> Modus 2 (Speed 128k!) |
-|    ODER gleichzeitig ComfyUI offen lassen  |    qwen3-coder-speed (80.6 t/s, 24GB)|
+| 3. Riesiges Repo durchsuchen (20+ Dateien) |⚡ OpenCode -> Modus 3 (Speed 64k!)  |
+|    ODER gleichzeitig ComfyUI offen lassen  |   qwen3-coder-speed (65,9 t/s, 23GB) |
 +--------------------------------------------+--------------------------------------+
-| 4. Schwierige System-Architektur oder      | 👑 OpenCode -> Modus 4 (72B Spec.)   |
-|    komplexer Algorithmus-Entwurf           |    qwen2.5-72b-speculative (33.6 t/s)|
+| 4. Schwierige System-Architektur oder      |🔥 OpenCode -> Modus 5 (Flash 125B)    |
+|    komplexer Algorithmus-Entwurf           |  strata/qwen3.8-flash-next (57,0 t/s)|
 +--------------------------------------------+--------------------------------------+
-| 5. Neues Großprojekt / komplettes Feature  | 🏆 OpenCode -> Modus 6 (Multi-Model) |
-|    mit maximaler Qualität & Vier-Augen     |    70B Plan -> 128k -> Q8 -> 70B Rev.|
+| 5. Neues Großprojekt / komplettes Feature  |🏆 OpenCode -> Modus 7 (Multi-Model)  |
+|    mit maximaler Qualität & Vier-Augen     |   125B -> Inkling -> Speed -> 70B   |
 +--------------------------------------------+--------------------------------------+
-| 6. Security-Audit / Firewall / Docker      | 🔓 OpenCode -> Modus 5 (70B Unzens.) |
-|    Pentesting ohne Cloud-Zensurfilter      |    llama3.3-70b-abliterated (30 t/s) |
+| 6. Security-Audit / Firewall / Docker      |🔓 OpenCode -> Modus 6 (70B Spec.)  |
+|    Pentesting ohne Cloud-Zensurfilter      |   llama3.3-70b-abliterated (16,7 t/s)|
 +--------------------------------------------+--------------------------------------+
 | 7. Manuelles Feintuning, Breakpoints &     | 📝 Hybrid: VS Code (--disable-gpu)   |
 |    visuelle Side-by-Side Git-Diff-Prüfung  |    + OpenCode unten im Terminal      |
@@ -42,10 +42,10 @@ flowchart TD
     WEBUI["Open WebUI (Port 3000)<br/>Schneller Browser-Chat"]
     Q2{"Umfang der<br/>Code-Aufgabe?"}
 
-    M1["Alltag & Praezision (1-10 Dateien)<br/>-> Modus 1: Coding Quality (Q8, 64k, 62.7 t/s)"]
-    M2["Riesiger Kontext / Viele Dateien<br/>-> Modus 2: Coding Speed (128k!, 80.6 t/s)"]
-    M6["Grossprojekt / Maximale Qualitaet<br/>-> Modus 6: Multi-Model-Pipeline (70B + Q8 + 70B Audit)"]
-    M5["Security-Audit / Pentesting<br/>-> Modus 5: 70B Abliterated Speculative (30 t/s)"]
+    M1["Alltag & Praezision (1-10 Dateien)<br/>-> Modus 1: strata/qwen4-35b-a3b (131k, Multimodal)"]
+    M2["Riesiger Kontext / Viele Dateien<br/>-> Modus 3: Parallel Speed (64k, 65,9 t/s)"]
+    M6["Grossprojekt / Maximale Qualitaet<br/>-> Modus 7: Multi-Model-Pipeline (Flash-125B + Inkling + Coder-Speed + 70B Audit)"]
+    M5["Security-Audit / Pentesting<br/>-> Modus 6: 70B Abliterated Speculative (16,7 t/s)"]
 
     START --> Q1
     Q1 -->|Nein, nur Chat/Frage| WEBUI
@@ -66,7 +66,7 @@ Dein System besitzt **5 Säulen** (`agent-cli`, `llm-optimierungen`, `ollama-zug
 * **Warum diese Kombi genial ist:**
   Dein lokales Diktier-System (`spracheingabe-setup` mit Whisper STT) läuft zu **100 % auf deiner 16-Kern-CPU (0 MB GPU-VRAM!)**. Deine W7800 hat dadurch volle 48 GB VRAM für das Sprachmodell frei.
 * **Ablauf in der Praxis:**
-  1. Starte OpenCode im **Modus 1 (`64k Quality`)** oder **Modus 7 (`Tmux 3-Pane Studio`)**.
+  1. Starte OpenCode im **Modus 1 (`131k Daily`)** oder öffne mit **Taste `t`** das **`Tmux Split-Studio`**.
   2. Statt lange Architektur-Anweisungen mühsam zu tippen: Halte **`Super + V`** gedrückt, sprich deinen Wunsch natürlich ein (*„Slash plan Analysiere die Skripte im Ordner scripts und erstelle einen 3-Punkte-Plan für ein Backup-Modul“*) und lass los.
   3. **Zeitgewinn:** Du diktierst 80 Wörter in 15 Sekunden statt 2 Minuten zu tippen!
 
@@ -101,10 +101,10 @@ Dein System besitzt **5 Säulen** (`agent-cli`, `llm-optimierungen`, `ollama-zug
 
 ---
 
-### Power-Combo 4: „KI-Medien + Coding im Wechsel“ (`ComfyUI` + `OpenCode Modus 2 / Flush`)
+### Power-Combo 4: „KI-Medien + Coding im Wechsel“ (`ComfyUI` + `OpenCode Modus 4 / Flush`)
 * **Warum diese Kombi genial ist:**
   Wenn du in `image-video-setup` an Prompts, Python-Automatisierungsskripten (`run_flux2_ref2i.py`) oder Drehbüchern arbeitest, willst du schnell zwischen Coding-Agent und Bild/Video-Generierung wechseln:
-  - **Leichter Parallelbetrieb:** Nutze **Modus 2 (`qwen3-coder-speed`)** – dieser lässt über **20 GB VRAM frei**.
+  - **Leichter Parallelbetrieb:** Nutze **Modus 4 (`qwen3-coder-speed`)** – der MoE-Loader belegt nur **20,8 GB (@ 32k)** und lässt damit gut **24 GB VRAM frei**.
   - **Vor schweren Flux2- oder Wan2.1-Video-Renders:** Wähle im Launcher einfach **Taste `0` (`VRAM-Flush`)** oder führe `./agent-cli/scripts/free_agent_vram.sh --all` aus – in 1 Sekunde sind alle 48 GB VRAM wieder zu 100 % frei für ComfyUI!
 
 ---
@@ -126,7 +126,7 @@ Dein System besitzt **5 Säulen** (`agent-cli`, `llm-optimierungen`, `ollama-zug
 cd /home/clemi/Projekte/LLM/agent-cli
 ./scripts/start_agent_session.sh
 ```
-* **Für 90 % aller Tage:** Drücke **`1`** (*Coding Quality 64k*) oder direkt **`7`** (*3-Pane Tmux Sidecar-Cockpit* mit Live-GPU & Live-Git-Diff).
+* **Für 90 % aller Tage:** Drücke **`1`** (*Daily Driver 131k*) oder direkt **`t`** (*Tmux Split-Studio* mit Live-GPU & Live-Git-Diff).
 * **Für lange Sessions im Sommer / bei großen Prompts:** Einmalig vorher Taste **`9` -> `1` (`230W Performance + 65% Lüfter`)** aktivieren (+18 % schnellerer Prefill, Hotspot 24 °C kühler).
 
 ---
@@ -175,8 +175,8 @@ git add -A && git commit -m "feat: tagesfortschritt" && git push
 
 1. **Sprich statt zu tippen (`Super+V`):** Für komplexe Kontext-Erklärungen an `@planner` ist Spracheingabe 4x schneller als die Tastatur.
 2. **Nutze `@dateiname` im Prompt:** Wenn du schon weißt, um welche Datei es geht, tippe `@` + Dateiname – das spart dem Agenten 2–3 Such-Turns (`glob`/`grep`).
-3. **Wähle Modus 2 (`128k Speed`) für große Lese-Aufgaben:** Wenn der Agent 15 Dateien gleichzeitig vergleichen soll, ist `qwen3-coder-speed` (`128k` Kontext, `80,6 t/s`) unschlagbar.
-4. **Wähle Modus 6 (`Multi-Model`) für kritische Architektur & Security:** Ein 70B-Llama-Modell findet im `/review` Fehler, die ein Qwen-Modell im eigenen Code übersieht.
+3. **Wähle Modus 4 (`128k Speed`) für große Lese-Aufgaben:** Wenn der Agent 15 Dateien gleichzeitig vergleichen soll, ist `qwen3-coder-speed` (`128k` Kontext, `74,6 t/s`) unschlagbar.
+4. **Wähle Modus 8 (`Multi-Model`) für kritische Architektur & Security:** Ein 70B-Llama-Modell findet im `/review` Fehler, die ein Qwen-Modell im eigenen Code übersieht.
 5. **Tippe `/compact` nach jedem abgeschlossenen Teilziel:** Ein schlanker Kontext (unter 15k Tokens) antwortet in 1 Sekunde; ein voller Kontext (60k+ Tokens) braucht mehrere Sekunden Prefill-Zeit.
 6. **Nutze `/undo` statt langer Korrektur-Diskussionen:** Wenn ein Edit des Agenten in die falsche Richtung läuft, diskutiere nicht 5 Runden mit ihm – tippe `/undo` und präzisiere deinen Prompt in einem Satz.
 7. **Starte VS Code lokal immer mit `code --disable-gpu`:** So gehören 100 % deiner 48 GB W7800-VRAM deiner KI!

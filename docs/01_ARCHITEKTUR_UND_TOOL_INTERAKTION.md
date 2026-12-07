@@ -1,7 +1,7 @@
 # 🏛️ Lokale Multi-Agent-Architektur & Tool-Interaktion
 ## Vollständige Systemarchitektur für AMD Radeon Pro W7800, Tailscale, Cloudflare, Ollama & llama-speedup
 
-> **System:** AMD Radeon PRO W7800 (48 GB GDDR6 VRAM, 384-Bit Bus, Netto ~44,4 GiB) | 128 GB RAM | Ubuntu Linux (ROCm 6.4 nativ)  
+> **System:** AMD Radeon PRO W7800 (48 GB GDDR6 VRAM, 384-Bit Bus, gemessen 44,98 GiB) | 64 GB RAM | Ubuntu Linux (ROCm 6.4 nativ)  
 > **Netzwerk:** Tailscale (`100.x.y.z`), Cloudflare Zero Trust (`openwebui.deine-domain.de`), Loopback (`127.0.0.1`)  
 > **Agent-Runtimes:** OpenCode (Primary Coding Agent), Goose (Orchestrator & Recipes), MCP Tools
 
@@ -52,8 +52,8 @@
                │                 ▼                           ▼             ▼                          ▼
                │      ┌─────────────────────┐   ┌────────────────────┐   ┌────────────────────┐   ┌────────────────────┐
                │      │ 📐 Planner Subagent │   │ 💻 Coder Subagent  │   │ 🧪 Tester Subagent │   │ 🔍 Reviewer Agent  │
-               │      │ • DeepSeek R1 70B / │   │ • Qwen 3 Coder Q8  │   │ • Qwen 3 Speed     │   │ • DeepSeek R1 70B  │
-               │      │   Qwen 72B Spec.    │   │   (62.7 t/s)       │   │   (80.6 t/s)       │   │ • Security Audit   │
+                │      │ • Flash-Next 125B   │   │ • Inkling-2 SQv2-20│   │ • qwen3-coder-speed│   │ • 70B Abliterated  │
+                │      │   (131k, Multi)     │   │   (131k, Multi)    │   │   (74,6 t/s)       │   │ • Security Audit   │
                │      │ • Read-Only         │   │ • Write/Edit: true │   │ • Playwright E2E   │   │ • Read-Only        │
                │      └──────────┬──────────┘   └─────────┬──────────┘   └─────────┬──────────┘   └─────────┬──────────┘
                │                 │                        │                        │                        │
@@ -77,15 +77,15 @@
 ║                              6. LOKALE INFERENZ-EBENE & HARDWARE (AMD RADEON PRO W7800)                              ║
 ║                                                                                                                      ║
 ║  ┌────────────────────────────────────────────────────────┐  ┌────────────────────────────────────────────────────┐  ║
-║  │ 🦙 Ollama Server (Host Port 11434 / ROCm 6.4)          │  │ ⚡ llama-speedup (Host Port 5002 / llama-swap)      │  ║
-║  │ • Flash Attention 1 | KV-Cache: q4_0 | 32k Kontext     │  │ • Speculative Decoding (Draft-Modelle & N-Gram)    │  ║
-║  │ • qwen3-coder-quality (Q8_0): 62.7 t/s (33.5 GB VRAM)  │  │ • qwen2.5-72b-speculative:       33.6 t/s (+269%)  │  ║
-║  │ • qwen3-coder-speed (Q4_K_M): 80.6 t/s (20.6 GB VRAM)  │  │ • llama3.3-70b-abliterated-spec: 30.0 t/s (+201%)  │  ║
-║  │ • qwen3.8-35b-distill (Q6_K): 66.6 t/s (30.4 GB VRAM)  │  │ • qwen2.5-coder-32b-speculative: 60.0 t/s          │  ║
+║  │ 🦙 Ollama Server (Host Port 11434 / ROCm 6.4)          │  │ ⚡ Strata-Proxy (8080) & llama-speedup (5002)      │  ║
+║  │ • Flash Attention 1 | KV-Cache: q4_0 | bis 262k Ctx    │  │ • Speculative Decoding (Draft-Modelle & N-Gram)    │  ║
+║  │ • qwen3-coder-speed (Q4_K_M): 74,6 t/s (65.536 Ctx)    │  │ • Strata HIP (:8080): 57,0 t/s (125B IQ4_XS)       │  ║
+║  │ • qwen3_coder14b_16K (Q5_K_M): 26,2 t/s (40.960 Ctx)   │  │ • llama3.3-70b-abliterated: 16,7 t/s (+78 %)       │  ║
+║  │ • 70b-abliterated-speed 8,7 t/s + qwen2.5vl & bge-m3   │  │ • 70B IQ4_XS + 1B Draft (32.768 Ctx, +78 %)        │  ║
 ║  └───────────────────────────┬────────────────────────────┘  └─────────────────────────┬──────────────────────────┘  ║
 ║                              └────────────────────────────┬────────────────────────────┘                             ║
 ║                                                           ▼                                                          ║
-║        🔥 AMD Radeon PRO W7800 (48 GB GDDR6 VRAM, 384-Bit Bus, 864 GB/s)  |  128 GB DDR5 RAM  |  ROCm 6.4            ║
+║        🔥 AMD Radeon PRO W7800 (48 GB GDDR6 VRAM, 384-Bit Bus, 864 GB/s)  |  64 GB DDR5 RAM  |  ROCm 6.4             ║
 ╚══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╝
 ```
 
@@ -115,10 +115,10 @@ flowchart TB
     end
 
     subgraph SUBAGENTS["4. Spezialisierte Subagenten"]
-        Planner["Planner (DeepSeek R1 70B / Read-Only)"]
-        Coder["Coder (Qwen 3 Coder Quality Q8 - 62.7 t/s)"]
-        Tester["Tester (Qwen 3 Coder Speed - 80.6 t/s)"]
-        Reviewer["Reviewer (DeepSeek R1 70B - Security Audit)"]
+        Planner["Planner (Flash-Next 125B / Read-Only)"]
+        Coder["Coder (Inkling-2 SQv2-20, Multi-Model)"]
+        Tester["Tester (qwen3-coder-speed - 74,6 t/s)"]
+        Reviewer["Reviewer (70B Abliterated - Security Audit)"]
     end
 
     subgraph WORKTREES["5. Isolierte Git Worktrees"]
@@ -135,13 +135,13 @@ flowchart TB
     end
 
     subgraph INFERENCE_GATEWAY["7. Lokale Inferenz-Ebene"]
-        OllamaServer["Ollama Server (Port 11434 - MoE 62 bis 80 t/s)"]
-        LlamaSpeedup["llama-speedup (Port 5002 - 72B Speculative 33.6 t/s)"]
+        OllamaServer["Ollama Server (Port 11434 - MoE bis 74,6 t/s)"]
+        LlamaSpeedup["llama-speedup (Port 5002 - 70B Speculative 16,7 t/s)"]
     end
 
     subgraph HARDWARE["8. Lokale Workstation-Hardware"]
         W7800["AMD Radeon PRO W7800 (48 GB GDDR6 VRAM / 864 GB/s)"]
-        SystemRAM["128 GB DDR5 System-RAM + 36 GB NVMe-Swap"]
+        SystemRAM["64 GB DDR5 System-RAM + ~36,7 GB NVMe-Swap"]
     end
 
     LocalDev -->|Stdio / Terminal| Loopback
@@ -174,7 +174,7 @@ flowchart TB
     Coder --> OllamaServer
     Tester --> OllamaServer
     Reviewer --> OllamaServer
-    OpenCode -.->|Speculative 70B/72B Mode| LlamaSpeedup
+    OpenCode -.->|Speculative Modus 6 (Port 5002)| LlamaSpeedup
 
     OllamaServer -->|ROCm 6.4 HIP| W7800
     LlamaSpeedup -->|ROCm 6.4 HIP| W7800
@@ -190,12 +190,12 @@ sequenceDiagram
     autonumber
     actor Dev as Entwickler (Clemens)
     participant OCode as OpenCode (Lead Agent)
-    participant Plan as Planner Subagent (70B/72B)
+    participant Plan as Planner Subagent (Flash-Next 125B)
     participant WT as Git Worktree (agent/coding)
-    participant Code as Coder Subagent (Qwen 3 Q8)
+    participant Code as Coder Subagent (Inkling-2 SQv2-20)
     participant Test as Tester Subagent + Playwright
     participant Rev as Reviewer Subagent (70B)
-    participant Inf as Ollama / llama-speedup (W7800)
+    participant Inf as Ollama / Strata-Proxy / llama-speedup (W7800)
 
     Dev->>OCode: "Erstelle neues Feature X und teste UI & Logik"
     OCode->>Plan: Projektstruktur & Anforderungen analysieren
@@ -205,7 +205,7 @@ sequenceDiagram
     
     OCode->>WT: Worktree 'agent/coding' isolieren
     OCode->>Code: Uebergabe Teilaufgabe 1 & 2
-    Code->>Inf: Codegenerierung (Qwen 3 Coder Quality Q8 - 62.7 t/s)
+    Code->>Inf: Codegenerierung (strata/inkling-2-mini - 44,5 t/s)
     Inf-->>Code: Sauberer Code mit Typisierung
     Code->>WT: Schreibe Dateien in Worktree
     Code->>Dev: Berechtigungs-Check: "Bash: npm test ausfuehren?"
@@ -232,12 +232,13 @@ sequenceDiagram
 | :--- | :--- | :--- | :--- | :--- |
 | **Goose CLI** | Generalistischer Orchestrator | CLI (Host / Tailscale SSH) | CPU / Shell | Führt keine zerstörerischen Befehle ohne Bestätigung aus |
 | **OpenCode CLI** | Spezialisierter Coding-Agent | CLI (Host / Tailscale SSH) | CPU / Node.js | Subagent-Tiefe 2; `permission.bash = ask` |
-| **Planner Subagent** | Architektur & Schritt-Planung | OpenCode Subagent | DeepSeek-R1-70B / Qwen 72B | `write: false`, `edit: false`, `bash: false` (Streng lesend) |
-| **Coder Subagent** | Code-Generierung & Refactoring | OpenCode Subagent | Qwen 3 Coder Quality (62.7 t/s) | `write: true`, `edit: true`, `bash: ask` (Nur im Worktree) |
-| **Tester Subagent** | QA, Unit-Tests, Browser E2E | OpenCode Subagent | Qwen 3 Coder Speed (80.6 t/s) | Steuert Playwright lokal; `bash: ask` |
-| **Reviewer Subagent** | Unabhängiges Audit & Security | OpenCode Subagent | DeepSeek-R1-70B | `write: false`, `edit: false`, `bash: false` (Audit-only) |
+| **Planner Subagent** | Architektur & Schritt-Planung | OpenCode Subagent | `strata/qwen3.8-flash-next` (125B, 131k) | `write: false`, `edit: false`, `bash: false` (Streng lesend) |
+| **Coder Subagent** | Code-Generierung & Refactoring | OpenCode Subagent | `strata/inkling-2-mini` (SQv2-20 Looped, 131k) | `write: true`, `edit: true`, `bash: ask` (Nur im Worktree) |
+| **Tester Subagent** | QA, Unit-Tests, Browser E2E | OpenCode Subagent | `ollama/qwen3-coder-speed` (74,6 t/s) | Steuert Playwright lokal; `bash: ask` |
+| **Reviewer Subagent** | Unabhängiges Audit & Security | OpenCode Subagent | `llama-speedup/llama3.3-70b-abliterated-speculative` | `write: false`, `edit: false`, `bash: false` (Audit-only) |
 | **Playwright MCP** | Headless/GUI Web-Testing | Stdio (`npx @playwright/mcp`) | RAM (~400 MB) | Zugriff nur auf `127.0.0.1` und Tailscale-IPs |
 | **SearXNG MCP** | Private, anonyme Websuche | Stdio (`mcp_searxng_bridge.py`) | Docker (Port 8081) | Keine Cookies, kein Logging, keine externen Google-APIs |
 | **Git Worktrees** | Dateisystem- & Branch-Isolierung | `projects/worktrees/*` | NVMe-Speicherplatz | Verhindert Überschreiben durch parallele Agenten |
-| **Ollama** | Primäre MoE & Dense Inferenz | Host Port 11434 (ROCm 6.4) | 48 GB W7800 VRAM | Gebunden an Tailscale & Localhost; Flash Attention |
-| **llama-speedup** | Speculative Decoding (70B/72B) | Host Port 5002 (`llama-swap`) | 48 GB W7800 VRAM | +269 % Speedup bei 72B durch Draft-Modelle |
+| **Ollama** | Primäre MoE & Dense Inferenz (Modi 3-4 & Fallback) | Host Port 11434 (ROCm 6.4) | 48 GB W7800 VRAM | Gebunden an Tailscale & Localhost; Flash Attention |
+| **Strata-Proxy (on-demand)** | 125B Flaggschiff-Inferenz (Modus 5) | Host Port 8080 (`strata/qwen3.8-flash-next`) | ~40 GB W7800 VRAM | 57,0 t/s; 30 min Idle Auto-Unload; vor Start `free_agent_vram.sh --for-strata` |
+| **llama-speedup** | Speculative Decoding (Modus 6) | Host Port 5002 (`llama-swap`) | 41,6 GB W7800 VRAM | +78 % gemessener Speedup beim 70B-Modell durch Draft-Modell |

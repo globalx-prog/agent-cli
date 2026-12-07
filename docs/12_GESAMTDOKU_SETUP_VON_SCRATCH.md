@@ -12,7 +12,7 @@ Damit Abhängigkeiten (wie das Docker-Netzwerk `ai-network`, ROCm-Kernel-Limits,
 flowchart TD
     P0["Phase 0: Basis-System & Repos klonen<br/>(Ubuntu, ROCm 6.4, Docker, Tailscale, OpenSSH + 4 Git-Repos)"]
     P1["Phase 1: Hardware-, Swap- & OOM-Schutz<br/>(llm-optimierungen: 36G Swap, 56G Limit, Lüfter/Watt, Git-Hooks)"]
-    P2["Phase 2: LLM-Inferenz & Speculative Decoding<br/>(Ollama Modelfiles 64k/96k/128k + llama-speedup Port 5002)"]
+    P2["Phase 2: LLM-Inferenz & Speculative Decoding<br/>(Ollama Modelfiles 96k/128k/131k + Strata HIP 8080 + llama-speedup 5002)"]
     P3["Phase 3: Docker ai-network, SearXNG & Open WebUI<br/>(ollama-zugriff: SearXNG Port 8081, Open WebUI Port 3000, Cloudflare)"]
     P4["Phase 4: Multi-Agent-CLI, Gedächtnis & 8 Sidecars<br/>(agent-cli: OpenCode, Goose, Playwright, Memory, Worktrees, Port 4096)"]
     P5["Phase 5: Lokaler Voice-Stack (On-Demand)<br/>(spracheingabe-setup: Whisper CPU Port 8000, Piper TTS, Wayland-Diktat)"]
@@ -65,7 +65,7 @@ git clone git@github.com:globalx-prog/agent-cli.git
 
 ## ⚙️ Phase 1: Hardware-Tuning, Swap/OOM-Schutz & Globale Git-Hooks (`llm-optimierungen`)
 
-> **Ziel:** Verhindert System-Freezes bei 70B/80B-Modellen, richtet den 36 GB NVMe-Swap inkl. `clearswap` ein, konfiguriert die W7800 Lüfter-/Watt-Steuerung (`200W` vs. `230W`) und aktiviert den globalen Git-Hook-Schutz gegen versehentliche GGUF-/Key-Commits.
+> **Ziel:** Verhindert System-Freezes bei 70B/125B-Modellen, richtet den 36 GB NVMe-Swap inkl. `clearswap` ein, konfiguriert die W7800 Lüfter-/Watt-Steuerung (`200W` vs. `230W`) und aktiviert den globalen Git-Hook-Schutz gegen versehentliche GGUF-/Key-Commits.
 
 ### Auszuführende Setup-Skripte:
 ```bash
@@ -92,25 +92,30 @@ sudo ./setup/01-apply-ollama-oom-fix.sh
 
 ---
 
-## 🚀 Phase 2: LLM-Inferenz, Maximierte Kontexte & Speculative Decoding (`Port 11434` & `Port 5002`)
+## 🚀 Phase 2: LLM-Inferenz, Maximierte Kontexte & Speculative Decoding (`Port 11434`, `Port 8080` & `Port 5002`)
 
-> **Ziel:** Erstellt die optimierten Ollama-Modelle mit 100%-VRAM-Kontext (`64k` Quality, `128k` Speed, `96k` Distill) sowie den `llama-speedup` Speculative-Decoding-Stack auf Port `5002` (+269 % Beschleunigung für 70B/72B-Modelle).
+> **Ziel:** Baut das Portfolio vom 2026-12-07: das **Ollama-Neben-Portfolio** (`qwen3-coder-speed` 64k/262k nativ, `qwen3_coder14b_16K` 40k, `qwen2.5vl:7b`, `llama3.3-70b-abliterated-speed`, `bge-m3`), den **Strata-On-Demand-Proxy** (`Port 8080`, Modi 1/2/5: `qwen4-35b-a3b`, `inkling-2-mini`, `qwen3.8-flash-next` ≡ `strata/strata`) und den `llama-speedup` Speculative-Decoding-Stack auf Port `5002` (+78 % gemessene Beschleunigung beim 70B-Modell).
 
 ### Auszuführende Schritte:
 ```bash
-# 1. Basis-Modelle in Ollama laden (falls noch nicht vorhanden):
-ollama pull qwen3-coder:30b
-ollama pull deepseek-r1:70b
-ollama pull llama3.3:70b
+# 1. Komplettes Portfolio in einem Rutsch bauen (Ollama-Modelfiles + llama-speedup + Strata HIP):
+cd /home/clemi/Projekte/LLM/llm-optimierungen
+./scripts/portfolio-setup.sh
 
-# 2. Maßgeschneiderte Ollama-Modelfiles bauen:
+# 2. Einzelnes Modell nachbauen (nur falls nötig – es gibt nur noch 3 aktive Modelfiles):
 cd /home/clemi/Projekte/LLM/llm-optimierungen/modelfiles
-ollama create qwen3-coder-quality -f Modelfile.qwen3-coder-quality
-ollama create qwen3-coder-speed   -f Modelfile.qwen3-coder-speed
-ollama create qwen3.8-35b-distill -f Modelfile.distill35b
-ollama create deepseek-r1-70b-speed -f Modelfile.deepseek-r1-70b-speed
+ollama create qwen3-coder-speed               -f Modelfile.qwen3-coder-speed
+ollama create qwen2.5vl-7b                    -f Modelfile.qwen2.5vl-7b
+ollama create llama3.3-70b-abliterated-speed  -f Modelfile.llama3.3-70b-abliterated-speed
+# qwen3_coder14b_16K wird direkt per `ollama pull` installiert (kein Modelfile).
+# Historische Modelfiles (qwen3.8-27b-daily, qwen3.8-35b-distill, inkling/caveling, next80b, …)
+# liegen unter modelfiles/archiv/ und werden bewusst NICHT mehr installiert.
 
-# 3. Qwen3 Multi-Turn Tool-Call Template & maximierte Kontexte (64k/96k/128k) patchen:
+# 2b. Strata-Gewichte (Modi 1/2/5) liegen nativ unter Strata-data/models/ und werden
+#     vom On-Demand-Proxy :8080 ausgeliefert – kein `ollama create` nötig:
+systemctl --user status strata-proxy.service
+
+# 3. Qwen3 Multi-Turn Tool-Call Template & Kontexte für die beiden Ollama-Coder patchen:
 /home/clemi/Projekte/LLM/agent-cli/scripts/fix_ollama_tool_templates.sh
 
 # 4. Speculative Decoding Stack (Port 5002) vorbereiten & starten:
@@ -120,7 +125,7 @@ docker compose up -d
 ```
 
 ### Weiterführende Detail-Dokumentation in [`llm-optimierungen/`](file:///home/clemi/Projekte/LLM/llm-optimierungen/README.md):
-* **Speculative Decoding Handbuch (+269 % Speedup):** [`llm-optimierungen/llm-speedup/README.md`](file:///home/clemi/Projekte/LLM/llm-optimierungen/llm-speedup/README.md)
+* **Speculative Decoding Handbuch (+78 % gemessen):** [`llm-optimierungen/llm-speedup/README.md`](file:///home/clemi/Projekte/LLM/llm-optimierungen/llm-speedup/README.md)
 * **Master-Benchmark aller Modelle:** [`llm-optimierungen/docs/MODELL_UEBERSICHT_UND_BEWERTUNG.md`](file:///home/clemi/Projekte/LLM/llm-optimierungen/docs/MODELL_UEBERSICHT_UND_BEWERTUNG.md) & [`llm-optimierungen/docs/BENCHMARK_RESULTS.md`](file:///home/clemi/Projekte/LLM/llm-optimierungen/docs/BENCHMARK_RESULTS.md)
 * **Kontextmatrix & Stellschrauben:** [`llm-optimierungen/docs/MODELL_GESCHWINDIGKEITEN_STELLSCHRAUBEN_KONTEXTMATRIX.md`](file:///home/clemi/Projekte/LLM/llm-optimierungen/docs/MODELL_GESCHWINDIGKEITEN_STELLSCHRAUBEN_KONTEXTMATRIX.md) & [`llm-optimierungen/docs/kontext-und-speicher-strategien.md`](file:///home/clemi/Projekte/LLM/llm-optimierungen/docs/kontext-und-speicher-strategien.md)
 * **Lokale Top-5 vs. Cloud-Flaggschiffe:** [`llm-optimierungen/docs/LOKALE_TOP5_VS_CLOUD_FLAGGSCHIFFE.md`](file:///home/clemi/Projekte/LLM/llm-optimierungen/docs/LOKALE_TOP5_VS_CLOUD_FLAGGSCHIFFE.md)
@@ -187,12 +192,12 @@ cd /home/clemi/Projekte/LLM/agent-cli
 ```
 
 ### Weiterführende Detail-Dokumentation in [`agent-cli/`](file:///home/clemi/Projekte/LLM/agent-cli/README.md):
-* **README & Modus-Matrix (Modi 1–6):** [`agent-cli/README.md`](file:///home/clemi/Projekte/LLM/agent-cli/README.md)
+* **README & Modus-Matrix (Modi 1–7 + Multi-Model):** [`agent-cli/README.md`](file:///home/clemi/Projekte/LLM/agent-cli/README.md)
 * **01 — Architektur & Tool-Interaktion:** [`agent-cli/docs/01_ARCHITEKTUR_UND_TOOL_INTERAKTION.md`](file:///home/clemi/Projekte/LLM/agent-cli/docs/01_ARCHITEKTUR_UND_TOOL_INTERAKTION.md)
 * **02 — Hardware & VRAM-Strategie (W7800):** [`agent-cli/docs/02_HARDWARE_UND_VRAM_STRATEGIE_W7800.md`](file:///home/clemi/Projekte/LLM/agent-cli/docs/02_HARDWARE_UND_VRAM_STRATEGIE_W7800.md)
-* **03 — Vergleich Antigravity vs. Local Stack:** [`agent-cli/docs/03_VERGLEICH_ANTIGRAVITY_VS_LOCAL_STACK.md`](file:///home/clemi/Projekte/LLM/agent-cli/docs/03_VERGLEICH_ANTIGRAVITY_VS_LOCAL_CONFIG.md) *(bzw. [`03_VERGLEICH_ANTIGRAVITY_VS_LOCAL_STACK.md`](file:///home/clemi/Projekte/LLM/agent-cli/docs/03_VERGLEICH_ANTIGRAVITY_VS_LOCAL_STACK.md))*
+* **03 — Vergleich Antigravity vs. Local Stack:** [`agent-cli/docs/03_VERGLEICH_ANTIGRAVITY_VS_LOCAL_STACK.md`](file:///home/clemi/Projekte/LLM/agent-cli/docs/03_VERGLEICH_ANTIGRAVITY_VS_LOCAL_STACK.md) *(bzw. [`03_VERGLEICH_ANTIGRAVITY_VS_LOCAL_STACK.md`](file:///home/clemi/Projekte/LLM/agent-cli/docs/03_VERGLEICH_ANTIGRAVITY_VS_LOCAL_STACK.md))*
 * **05 — Git-Worktree & Multi-Agenten-Workflow:** [`agent-cli/docs/05_WORKTREE_UND_MULTI_AGENTEN_WORKFLOW.md`](file:///home/clemi/Projekte/LLM/agent-cli/docs/05_WORKTREE_UND_MULTI_AGENTEN_WORKFLOW.md)
-* **06 & 07 — Große Projekte & Copy-Paste-Vorlagen:** [`agent-cli/docs/06_PRAXIS_LEITFADEN_GROSSE_PROJEKTE_UND_BEDIENUNG.md`](file:///home/clemi/Projekte/LLM/agent-cli/docs/06_PRAXIS_LEITFADEN_GROSSE_PROJEKTE_UND_BEDIENUNG.md) & [`agent-cli/docs/07_ANWENDUNGSBEISPIELE_UND_KOPIERVORLAGEN.md`](file:///home/clemi/Projekte/LLM/agent-cli/docs/07_ANWENDUNGSBEISPIELE_UND_KOPIERVORLAGEN.md)
+* **06 & 08 — Große Projekte, Workflows & Copy-Paste-Vorlagen:** [`agent-cli/docs/06_PRAXIS_LEITFADEN_GROSSE_PROJEKTE_UND_BEDIENUNG.md`](file:///home/clemi/Projekte/LLM/agent-cli/docs/06_PRAXIS_LEITFADEN_GROSSE_PROJEKTE_UND_BEDIENUNG.md) & [`agent-cli/docs/08_KOMPLETTHANDBUCH_WORKFLOWS_MODELLE_UND_ERWEITERUNGEN.md`](file:///home/clemi/Projekte/LLM/agent-cli/docs/08_KOMPLETTHANDBUCH_WORKFLOWS_MODELLE_UND_ERWEITERUNGEN.md)
 * **08 — Kompletthandbuch (Multi-Model-Pipeline, 8 Sidecars, Android/Termius, Autostart):** [`agent-cli/docs/08_KOMPLETTHANDBUCH_WORKFLOWS_MODELLE_UND_ERWEITERUNGEN.md`](file:///home/clemi/Projekte/LLM/agent-cli/docs/08_KOMPLETTHANDBUCH_WORKFLOWS_MODELLE_UND_ERWEITERUNGEN.md)
 * **09 — Täglicher Praxis-Guide & beste Tool-Kombinationen:** [`agent-cli/docs/09_TAEGLICHER_PRAXIS_GUIDE_UND_TOOL_KOMBINATIONEN.md`](file:///home/clemi/Projekte/LLM/agent-cli/docs/09_TAEGLICHER_PRAXIS_GUIDE_UND_TOOL_KOMBINATIONEN.md)
 * **10 — Lokales Dual-Gedächtnis (`MEMORY.md` + SQLite MCP) & Default-Profile:** [`agent-cli/docs/10_LOKALES_GEDAECHTNIS_UND_DEFAULT_CONFIG.md`](file:///home/clemi/Projekte/LLM/agent-cli/docs/10_LOKALES_GEDAECHTNIS_UND_DEFAULT_CONFIG.md)

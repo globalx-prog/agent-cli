@@ -1,6 +1,6 @@
 # 🧠 10. Lokales Agenten-Gedächtnis & Empfohlene Default-Konfiguration
 
-> **Ziel:** Ein sitzungsübergreifendes, deterministisches Langzeit-Gedächtnis für `OpenCode` und `Goose` mit **0 MB VRAM-Verbrauch** (damit das aktive 35B/70B/72B-Modell niemals entladen wird) sowie klare Default-Konfigurationsprofile für deinen Arbeitsalltag auf `clemi-pc`.
+> **Ziel:** Ein sitzungsübergreifendes, deterministisches Langzeit-Gedächtnis für `OpenCode` und `Goose` mit **0 MB VRAM-Verbrauch** (damit das aktive Modell – bis hin zum 125B-Hard-Mode – niemals entladen wird) sowie klare Default-Konfigurationsprofile für deinen Arbeitsalltag auf `clemi-pc`.
 
 ---
 
@@ -88,7 +88,7 @@ Da `MEMORY.md` automatisch beim Start gelesen wird, solltest du das Gedächtnis 
    * `workflow` (Worktrees, Sidecars, Test-Abläufe)
    * `praferenz` (Sprache, Code-Stil, Frameworks)
    * `bugfix` (Wichtige Erkenntnisse aus gelösten Fehlern)
-4. **Richtwert:** Halte die Kern-Tabelle bei **10 bis maximal 40 Einträgen** (~1.000–2.500 Tokens). Damit verbraucht dein gesamtes Langzeit-Gedächtnis weniger als **2–3 %** deines `64k`/`128k` Kontextfensters!
+4. **Richtwert:** Halte die Kern-Tabelle bei **10 bis maximal 40 Einträgen** (~1.000–2.500 Tokens). Damit verbraucht dein gesamtes Langzeit-Gedächtnis weniger als **2–3 %** deines Kontextfensters (`32k`–`131k` je nach Modus)!
 
 ---
 
@@ -98,34 +98,34 @@ Je nachdem, wie du hauptsächlich arbeitest, empfehlen sich **3 abgestimmte Defa
 
 ### 🏆 Profil A: „Daily Driver Balanced" *(Aktueller Standard — Beste Wahl für 90 % aller Aufgaben)*
 
-Dieses Profil bietet das beste Verhältnis aus **Q8-Code-Präzision (62,7 t/s)**, **64k Kontext**, **0s Modell-Wechselzeit** und voller Sicherheit:
+Dieses Profil bietet das beste Verhältnis aus **multimodalem Daily-Driver**, **131k Kontext**, **0s Modell-Wechselzeit** und voller Sicherheit:
 
 | Einstellung | Empfohlener Default-Wert | Begründung |
 | :--- | :--- | :--- |
-| **Haupt- & Subagent-Modell** | `ollama/qwen3-coder-quality` *(Modus `1`)* | Höchste Coding-Qualität (`Q8_0`), **62,7 t/s**, **0x VRAM-Reload** bei `@planner`/`@coder`/`@tester`/`@reviewer`. |
-| **Default-Kontextfenster** | **`65.536` (`64k`)** | Nutzt ~35,5 GB deiner 48 GB VRAM optimal aus, ohne in die 41-GiB-Hotspot-Grenze zu laufen. |
+| **Haupt- & Subagent-Modell** | `strata/qwen4-35b-a3b` *(Modus `1`)* | Multimodaler Allrounder (Balanced `qwen4exp_q4_lite` + MTP + Engram), **131k Kontext**, **0x VRAM-Reload** für `@planner`/`@coder`/`@tester`/`@reviewer`. |
+| **Default-Kontextfenster** | **`131.072` (`131k`)** | Belegt ~42 GB Gewichte + KV-Cache und bleibt damit sicher unter der 41-GiB-Gesamtgrenze (ein Strata-Modus pro Session). |
 | **Auto-Gedächtnis (`instructions`)** | `[".../configs/MEMORY.md"]` | Lädt die 10 Goldenen Systemregeln automatisch beim Start (0 Tool-Calls nötig). |
 | **Berechtigungen (`permission`)** | `edit: "ask"`, `bash: "ask"`, `webfetch: "deny"` | 100 % Schutz vor ungewollten Dateiänderungen und Zero-Data-Egress ins Internet. |
 | **Aktive MCP-Server** | `local-memory` + `local-searxng` + `playwright` (headless) | Alle 3 MCP-Server verbrauchen im Leerlauf **0 MB VRAM** und starten in <0,2 s. |
-| **Standard-Sidecars** | Sidecar `1` (`gpu`) + Sidecar `2` (`git`) | Über Modus `7` (`Tmux Split-Studio`) sofort im Blick. |
+| **Standard-Sidecars** | Sidecar `1` (`gpu`) + Sidecar `2` (`git`) | Über Taste `t` (`Tmux Split-Studio`) sofort im Blick. |
 | **GPU-Power-Profil** | `200W Daily Silent` *(oder `230W` bei Dauerlast)* | Leise im Alltag; bei langen Sessions kurzer Wechsel auf `230W / 65% Lüfter`. |
 
 ---
 
 ### ⚡ Profil B: „High-Speed & Monorepo 128k" *(Für riesige Codebasen & schnelle Iteration)*
 
-Wenn du sehr große Repositories auf einmal durchsuchen oder in maximaler Geschwindigkeit (**80,6 t/s**) entwickeln willst:
-* **Start:** `./scripts/start_agent_session.sh` -> **Taste `2` (`Coding Speed 128k`)**
-* **Modell:** `ollama/qwen3-coder-speed` (`Q4_K_M`, **131.072 Tokens / 128k Kontext** bei nur ~24,5 GB VRAM)
+Wenn du sehr große Repositories auf einmal durchsuchen oder in maximaler Geschwindigkeit (**74,6 t/s**) entwickeln willst:
+* **Start:** `./scripts/start_agent_session.sh` -> **Taste `4` (`Parallel Speed 128k`)**
+* **Modell:** `ollama/qwen3-coder-speed` (`Q4_K_M`, **`262.144` konfiguriert / `128k` praxisnah** bei nur 20,8 GB VRAM @ 32k)
 * **Optional für Hands-Free-Coding im isolierten Worktree:**
   Wenn du ausschließlich im isolierten `projects/worktrees/coding/` arbeitest und nicht jede Dateiänderung einzeln bestätigen möchtest, kannst du in `configs/opencode.json` temporär `"edit": "allow"` setzen (während `"bash": "ask"` und `"webfetch": "deny"` als Sicherheitsnetz aktiv bleiben).
 
 ---
 
-### 👑 Profil C: „Deep Architecture & 72B Speculative" *(Für schwierigste System- & Security-Entscheidungen)*
+### 👑 Profil C: „Deep Architecture & Hard Mode 125B" *(Für schwierigste System- & Security-Entscheidungen)*
 
-Wenn maximale logische Tiefe (70B/72B Dense-Modelle) gefragt ist:
-* **Start:** `./scripts/start_agent_session.sh` -> **Taste `4` (`72B Flaggschiff 32k`)** oder **Taste `6` (`Multi-Model Großprojekt-Workflow`)**
+Wenn maximale logische Tiefe (125B- bzw. 70B-Modelle) gefragt ist:
+* **Start:** `./scripts/start_agent_session.sh` -> **Taste `5` (`Strata Basis Flash 125B`, `strata/qwen3.8-flash-next` ≡ Alias `strata/strata` auf Port 8080)**, für unzensierte Reviews **Taste `6` (`70B Speculative 32k`)** oder **Taste `7` (`Multi-Model-Profi`)**
 * **Empfohlene Sidecars dazu:**
   ```bash
   ./scripts/sidecar_manager.sh 4 on   # Zeigt live die Speculative-Decoding Speed & Draft-Rate auf Port 5002
@@ -138,11 +138,11 @@ Wenn maximale logische Tiefe (70B/72B Dense-Modelle) gefragt ist:
 
 Diese 10 Regeln sind als Basis-Konfiguration fest in [`configs/MEMORY.md`](file:///home/clemi/Projekte/LLM/agent-cli/configs/MEMORY.md) und [`configs/agent_memory.db`](file:///home/clemi/Projekte/LLM/agent-cli/configs/agent_memory.db) hinterlegt (jederzeit wiederherstellbar mit `./scripts/memory.sh reset-defaults`):
 
-1. **`hardware-w7800` (`system`):** AMD Radeon PRO W7800 mit 48 GB GDDR6 VRAM (Netto ~44,4 GiB, Sicherheitsgrenze <= 41 GiB VRAM). ROCm 6.4 nativ, 128 GB System-RAM.
+1. **`hardware-w7800` (`system`):** AMD Radeon PRO W7800 mit 48 GB GDDR6 VRAM (gemessen 44,98 GiB, Sicherheitsgrenze <= 41 GiB VRAM, >= 4 GiB für GNOME frei halten). ROCm 6.4 nativ, 64 GB System-RAM, ~36,7 GB Swap.
 2. **`4-saeulen-standard` (`konvention`):** Alle Projekte im LLM-Workspace nutzen strikt den 4-Säulen-NAS-Standard: `configs/`, `docs/`, `scripts/`, `setup/` + `README.md`.
-3. **`single-model-regel` (`architektur`):** In Single-Model-Modi (`1`–`5`) nutzen Hauptagent, `small_model` und Subagents exakt dasselbe Modell für 0x VRAM-Reload.
-4. **`kontext-matrix` (`architektur`):** Maximierte 100%-VRAM Default-Kontexte: Modus 1 (`qwen3-coder-quality` Q8) = `64k` | Modus 2 (`qwen3-coder-speed` Q4) = `128k` | Modus 3 (`qwen3.8-35b-distill` Q6) = `96k` | Modus 4/5 (`70B/72B Speculative`) = `32k`.
-5. **`port-architektur` (`netzwerk`):** Port `11434`: Ollama | Port `5002`: `llama-speedup` | Port `8081`: SearXNG | Port `8000`: Whisper STT | Port `4096`: OpenCode Web | Port `4097`: Mermaid Sidecar | Port `8090`: App-Preview.
+3. **`single-model-regel` (`architektur`):** In Single-Model-Modi (`1`–`6`) nutzen Hauptagent, `small_model` und Subagents exakt dasselbe Modell für 0x VRAM-Reload.
+4. **`kontext-matrix` (`architektur`):** Modus-Matrix (Stand 2026-12-07): Modus 1 (`strata/qwen4-35b-a3b`) = `131k` | Modus 2 (`strata/inkling-2-mini`) = `131k` | Modus 3 (`ollama/qwen3-coder-speed`) = `65.536` konfig. (`262.144` nativ) | Modus 4 (`ollama/qwen3_coder14b_16K`) = `40.960` nativ | Modus 5 (`strata/qwen3.8-flash-next` ≡ `strata/strata`) = `131k` | Modus 6 (`llama3.3-70b-abliterated-speculative`) = `32k` | Modus 7 = Multi-Model-Profi.
+5. **`port-architektur` (`netzwerk`):** Port `11434`: Ollama | Port `8080`: Strata HIP | Port `5002`: `llama-speedup` | Port `8081`: SearXNG | Port `8000`: Whisper STT | Port `4096`: OpenCode Web | Port `4097`: Mermaid Sidecar | Port `8090`: App-Preview.
 6. **`netzwerk-sicherheit` (`sicherheit`):** Tailscale Mesh IP: `100.x.y.z`. Kein direkter Internet-Zugriff durch Agenten (`webfetch: deny`); Websuche ausschließlich anonym über lokales SearXNG.
 7. **`git-hooks-konvention` (`konvention`):** Git-Commits folgen strikt Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, max. 72 Zeichen). Keine `*.gguf`/`*.bin` Dateien oder Dateien > 2 MB committen.
 8. **`worktree-isolation` (`workflow`):** Isolierte Git-Worktrees unter `projects/worktrees/`: `coding/` (`agent/coding`), `testing/` (`agent/testing`), `review/` (`agent/review`).

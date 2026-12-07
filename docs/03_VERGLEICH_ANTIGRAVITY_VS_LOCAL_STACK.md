@@ -14,10 +14,10 @@
 | **2. MCP Tool-Ökosystem** (Model Context Protocol) | Native MCP-Unterstützung in OpenCode & Goose via STDIO / HTTP | **100 % (Vollständig)** | Playwright MCP, lokaler SearXNG MCP, Git & Filesystem MCP laufen out-of-the-box ohne Cloud-Abhängigkeit. |
 | **3. Sandboxing & Berechtigungen** (`ask`, `allow`, `deny`, Sandbox-Modi) | OpenCode Permission Matrix (`permission.bash: ask`, `write: false` etc.) | **100 % (Vollständig)** | Granulare Rechte pro Agent (z.B. Planner darf nur lesen, Coder darf schreiben, Bash erfordert User-Prompt). |
 | **4. Workspace- & Branch-Isolierung** (`Workspace: 'branch'`) | Git Worktrees (`git worktree add -b agent/coding ...`) | **100 % (Vollständig)** | Nativer Git-Standard. Parallele Branches in getrennten Ordnern verhindern Dateikonflikte bei gleichzeitig arbeitenden Agenten. |
-| **5. Multi-Modell-Routing** (Großes Denk- vs. schnelles Codemodell) | OpenCode Modell-Matrix (`model`, `small_model`, Subagent-spezifische Provider-Tags) | **100 % (Vollständig)** | DeepSeek R1 70B für Architektur & Review; Qwen 2.5 Coder 32B Q8 für präzisen Code; Qwen 35B für schnelle Tests. |
+| **5. Multi-Modell-Routing** (Großes Denk- vs. schnelles Codemodell) | OpenCode Modell-Matrix (`model`, `small_model`, Subagent-spezifische Provider-Tags) | **100 % (Vollständig)** | `@planner` = `strata/qwen3.8-flash-next` (`131k`) für Architektur, `@coder` = `strata/inkling-2-mini` (SQv2-20 Looped MoE) für präzisen Code, `@tester` = `ollama/qwen3-coder-speed` (`64k`), `@reviewer` = `llama-speedup/llama3.3-70b-abliterated-speculative`. |
 | **6. Datenschutz & Air-Gap** (Keine Daten an Dritte) | Lokale Bindung (`127.0.0.1`), Tailscale WireGuard Mesh, UFW Firewall | **150 % (Überlegen)** | Antigravity sendet Prompts & Code an Cloud-Server. Der lokale Stack garantiert Zero-Data-Egress: Kein Byte verlässt das System! |
 | **7. Pair-Programming & Autonomie** (`/plan`, `/goal`, interactive Loop) | OpenCode TUI Interaktivität + Goose Recipes (`goose run recipe.yaml`) | **90 % (Weitgehend)** | Goose Recipes bilden `/goal` nach; OpenCode Planner-Agent übernimmt `/plan`. |
-| **8. Kontextgröße & Memory-Budget** (1M+ Token Gemini) | W7800 48 GB VRAM: 32k–64k nativer Kontext mit `q4_0` KV-Cache & Flash Attention | **75 % (Physisch limitiert)** | Lokale Hardware hat keine 1M-Token wie Gemini Cloud. Dafür jedoch extrem latenzarm und durch Git-Checkpoints kompensiert. |
+| **8. Kontextgröße & Memory-Budget** (1M+ Token Gemini) | W7800 48 GB VRAM: 32k–131k nativer Kontext mit `q4_0` KV-Cache & Flash Attention | **75 % (Physisch limitiert)** | Lokale Hardware hat keine 1M-Token wie Gemini Cloud. Dafür jedoch extrem latenzarm und durch Git-Checkpoints kompensiert. |
 | **9. Artefakte & Generative UI** (Sidecars, HTML-Widgets, Live-Vorschau) | Terminal-TUI (Markdown/Diffs) + Playwright MCP (Screenshots) + Open WebUI | **70 % (Teilweise Lücke)** | Antigravity besitzt integrierte IDE-Webviews für interaktive 3D-Sidecars. Terminal-CLIs nutzen Browser oder WebUI als Brücke. |
 | **10. Asynchrones Reactive Wakeup & Daemons** (`schedule`, `WaitMsBeforeAsync`) | Linux `tmux`, `cron`, Systemd Background Services, CLI Polling | **65 % (Lücke im Workflow)** | Antigravity weckt den Hauptturn automatisch bei Subagent-Abschluss reaktiv auf. Im lokalen Stack wartet der CLI-Prozess synchron. |
 
@@ -39,17 +39,17 @@
 
 ### 🟡 Wo gibt es Unterschiede & wie werden sie gelöst?
 
-#### Lücke A: Kontextfenster (32k–64k lokal vs. 1M+ Cloud)
-* **Problem:** Cloud-Modelle wie Gemini 1.5/2.0 verarbeiten bis zu 1–2 Millionen Tokens in einem Rutsch. Ein lokales 70B- oder 32B-Modell stößt bei 32k–64k an die VRAM-Grenze der W7800.
+#### Lücke A: Kontextfenster (32k–131k lokal vs. 1M+ Cloud)
+* **Problem:** Cloud-Modelle wie Gemini 1.5/2.0 verarbeiten bis zu 1–2 Millionen Tokens in einem Rutsch. Lokale dichte 70B/125B-Modelle stößen schon bei 32k an die 41-GiB-VRAM-Grenze der W7800; nur die schmalen MoE-Modelle fahren `64k`–`131k` (`262.144` nativ).
 * **Brücke / Lösung:**  
   1. **Dateisystem-Filterung via MCP:** Der Agent lädt nicht ganze Repositories in den Prompt, sondern nutzt gezielte AST-Suchen, `grep` und Zeilenbereiche (`read_file`).
-  2. **Automatisches Compacting:** OpenCode fasst vorherige Gesprächs-Turns zusammen (`/compact`), sobald 80 % des 32k-Kontexts erreicht sind.
+  2. **Automatisches Compacting:** OpenCode fasst vorherige Gesprächs-Turns zusammen (`/compact`), sobald 80 % des jeweiligen Modus-Kontexts (`32k`–`131k`) erreicht sind.
   3. **Git Worktrees als Langzeitgedächtnis:** Statt alles im LLM-Kontext zu halten, wird der Zustand auf Dateiebene in Git-Branches persistent gespeichert.
 
 #### Lücke B: Rich Generative UI & Sidecar-Viewer
 * **Problem:** Antigravity verfügt über interaktive IDE-Webview-Panels (z. B. Mol* für Biomoleküle, interaktive HTML-Widgets, gerenderte Mermaid-Charts direkt im Chat). OpenCode und Goose laufen primär im Terminal (TUI).
 * **Brücke / Lösung (8 modulare Sidecar-Erweiterungen — siehe [`docs/08_KOMPLETTHANDBUCH_WORKFLOWS_MODELLE_UND_ERWEITERUNGEN.md`](file:///home/clemi/Projekte/LLM/agent-cli/docs/08_KOMPLETTHANDBUCH_WORKFLOWS_MODELLE_UND_ERWEITERUNGEN.md#L271-L345)):**  
-  1. **3-Pane Tmux-Sidecar-Cockpit (Modus 7 in [`start_agent_session.sh`](file:///home/clemi/Projekte/LLM/agent-cli/scripts/start_agent_session.sh)):** Kombiniert OpenCode links mit dem **W7800-GPU/VRAM-Sidecar** rechts oben und dem **Live-Git-Worktree-Diff-Sidecar** rechts unten (0 MB VRAM-Verbrauch!).
+  1. **3-Pane Tmux-Sidecar-Cockpit (Taste `t` „Tmux Split-Studio" in [`start_agent_session.sh`](file:///home/clemi/Projekte/LLM/agent-cli/scripts/start_agent_session.sh)):** Kombiniert OpenCode links mit dem **W7800-GPU/VRAM-Sidecar** rechts oben und dem **Live-Git-Worktree-Diff-Sidecar** rechts unten (0 MB VRAM-Verbrauch!).
   2. **TDD-Pytest- & `PLAN.md`-Sidecars:** Zusätzliche Tmux-Panes zeigen live den Teststatus (`watch pytest`) und den Checkbox-Fortschritt in `PLAN.md`.
   3. **Playwright MCP (Headless oder sichtbares Browser-Sidecar):** Öffnet Webanwendungen im lokalen Chromium, klickt interaktiv und speichert Screenshots – oder zeigt ohne `--headless` alle Aktionen live im Browserfenster neben dem Terminal.
   4. **VS Code Side-by-Side Preview (`Strg+K V`) & Open WebUI (`Port 3000`):** Rendert Mermaid-Diagramme, Markdown-Artefakte und Live-Web-Apps (`Streamlit`/`FastAPI` Hot-Reload) in Echtzeit.
@@ -97,8 +97,8 @@ Gerade auf deiner **AMD Radeon PRO W7800 (48 GB VRAM)** gibt es dabei gravierend
 ---
 
 ### B. Die 5 konkreten Vorteile der reinen Agent-CLI (`OpenCode` im Terminal)
-1. **Volle 48 GB VRAM ohne Electron-Overhead (Kritisch bei 70B/72B-Modellen!):**
-   VS Code basiert auf Chromium/Electron und reserviert sich auf Linux-Desktops oft 1–2 GB GPU-VRAM. Wenn du `qwen2.5-72b-speculative` (`~43,5 GB VRAM`) startest, verhindert der Verzicht auf VS Code zuverlässig jeden VRAM-Engpass. *(Tipp: Wenn du VS Code trotzdem lokal nutzt, starte es mit `code --disable-gpu`, um 0 MB VRAM zu belegen!).*
+1. **Volle 48 GB VRAM ohne Electron-Overhead (Kritisch bei 70B/125B-Modellen!):**
+   VS Code basiert auf Chromium/Electron und reserviert sich auf Linux-Desktops oft 1–2 GB GPU-VRAM. Wenn du `llama-speedup/llama3.3-70b-abliterated-speculative` (`41,6 GB VRAM`) oder `strata/qwen3.8-flash-next` (`~40 GB VRAM`) startest, verhindert der Verzicht auf VS Code zuverlässig jeden VRAM-Engpass. *(Tipp: Wenn du VS Code trotzdem lokal nutzt, starte es mit `code --disable-gpu`, um 0 MB VRAM zu belegen!).*
 2. **Bis zu 5x schnellerer Antwortstart (Prefill) durch schlanken System-Prompt:**
    GUI-Extensions wie Cline senden bei jeder Nachricht tausende Tokens an System-Instruktionen und Editor-Telemetrie mit. OpenCode hält den Prompt minimal und ruft Dateien nur gezielt per `glob`/`grep`/`read` ab.
 3. **Echte Multi-Agent-Arbeitsteilung (`@planner` -> `@coder` -> `@tester` -> `@reviewer`):**
@@ -130,7 +130,7 @@ Gerade auf deiner **AMD Radeon PRO W7800 (48 GB VRAM)** gibt es dabei gravierend
 +-----------------------------------------------------------------------------------+
 | 1. REINE AGENT-CLI (Terminal / Tmux / Handy-Web Port 4096)                        |
 |    -> Ideal für: Architektur-Planung (/plan), neue Features von Grund auf,        |
-|       Großprojekt-Pipelines (70B/72B Modelle!), automatisierte Tests (/webtest),  |
+|       Großprojekt-Pipelines (70B/125B Modelle!), automatisierte Tests (/webtest), |
 |       Security-Audits (/review) und Arbeiten von unterwegs (Laptop / Smartphone). |
 +-----------------------------------------------------------------------------------+
 | 2. VS CODE EDITOR (Grafische IDE)                                                 |
