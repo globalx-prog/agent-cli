@@ -1,76 +1,72 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "model": "ollama/qwen3.8-27b-daily",
-  "small_model": "ollama/qwen3.8-27b-daily",
+  "model": "strata/qwen4-35b-a3b",
+  "small_model": "ollama/qwen3-coder-speed",
   "instructions": [
     "/home/clemi/Projekte/LLM/agent-cli/configs/MEMORY.md"
   ],
+  "plugin": [
+    "@johannus22/opencode-tps-meter"
+  ],
+  "agent": {
+    "build": {
+      "model": "strata/qwen4-35b-a3b"
+    },
+    "plan": {
+      "model": "strata/qwen3.8-flash-next"
+    },
+    "explore": {
+      "model": "ollama/qwen3-coder-speed"
+    },
+    "planner": {
+      "model": "strata/qwen3.8-flash-next",
+      "description": "Read-Only Architektur- und 3-Punkte-Planung mit Qwen3.8-Flash-Next"
+    },
+    "reviewer": {
+      "model": "llama-speedup/llama3.3-70b-abliterated-speculative",
+      "description": "Code-, Bug- und Qualitäts-Review mit Qwen3.8-Flash-Next"
+    },
+    "tester": {
+      "model": "ollama/qwen3-coder-speed",
+      "description": "Schnelle Test- und Playwright-Webtest-Ausführung"
+    },
+    "security": {
+      "model": "llama-speedup/llama3.3-70b-abliterated-speculative",
+      "description": "Unzensiertes Security-Review und Pentesting ohne Refusals"
+    }
+  },
   "provider": {
     "ollama": {
       "npm": "@ai-sdk/openai-compatible",
-      "name": "Local Ollama (ROCm 6.4 / W7800 Port 11434)",
+      "name": "Local Ollama (ROCm / W7800 Port 11434)",
       "options": {
         "baseURL": "http://127.0.0.1:11434/v1"
       },
       "models": {
-        "qwen3.8-27b-daily": {
-          "name": "Qwen 3.8 27B Daily Driver (Q8_0 - ~52 t/s, LCB v6 90.3%, 128k VRAM)",
-          "limit": {
-            "context": 131072,
-            "output": 16384
-          }
-        },
-        "inkling-2-mini-fast": {
-          "name": "Inkling 2 Mini Looped MoE (Q6_K - 3x Loop, SWE-Verified 79.2%, 128k VRAM)",
-          "limit": {
-            "context": 131072,
-            "output": 16384
-          }
-        },
-        "caveling-2-mini-fast": {
-          "name": "Caveling 2 Mini Fast Looped (Q6_K - ~65-85 t/s ohne Over-Thinking, 128k VRAM)",
-          "limit": {
-            "context": 131072,
-            "output": 16384
-          }
-        },
-        "gemma4-31b-daily": {
-          "name": "Gemma 4 31B Mathe & Algorithmik (Q6_K - ~48 t/s, AIME 89%, 128k VRAM)",
-          "limit": {
-            "context": 131072,
-            "output": 16384
-          }
-        },
-        "qwen3.8-35b-distill": {
-          "name": "Qwen 3.8 Distill 35B-A3B (Q6_K - 66.6 t/s, 96k Allround & Architektur)",
-          "limit": {
-            "context": 98304,
-            "output": 16384
-          }
-        },
         "qwen3-coder-speed": {
-          "name": "Qwen 3 Coder Speed 30B MoE (Q4_K_M - 78.9 t/s, 128k Ctx, nur ~21 GB VRAM)",
+          "name": "Qwen 3 Coder Speed 30B MoE (Q4_K_M - 65.9 t/s @ 64k, 23.6 GB VRAM)",
           "limit": {
-            "context": 131072,
+            "context": 65536,
             "output": 16384
           }
         },
-        "llama3.3-70b-abliterated-speed": {
-          "name": "Llama 3.3 70B Abliterated (IQ4_XS - 32k Ctx Unzensiertes Vier-Augen-Review)",
+        "qwen3_coder14b_16K": {
+          "name": "Qwen 3 Coder 14B (Q5_K_M - 10 GB, 40k nativ, minimale Latenz)",
           "limit": {
-            "context": 32768,
-            "output": 8192
-          }
-        },
-        "mistral-large-123b": {
-          "name": "Mistral Large 123B Hybrid (Q4_K_M - ~14 t/s, 32k Ctx Mehrsprachige Prosa)",
-          "limit": {
-            "context": 32768,
+            "context": 40960,
             "output": 8192
           }
         },
         "qwen2.5vl:7b": {
-          "name": "Qwen 2.5 VL 7B (Q4_K_M - 89.3 t/s, 32k Ctx Vision, Screenshots & OCR)",
+          "name": "Qwen 2.5 VL 7B (Q4_K_M - 61.7 t/s @ 32k, 9.8 GB VRAM, Vision & OCR)",
+          "modalities": { "input": ["text", "image"], "output": ["text"] },
+	  "limit": {
+            "context": 32768,
+            "output": 8192
+          }
+        },
+        "llama3.3-70b-abliterated-speed": {
+          "name": "Llama 3.3 70B Abliterated (IQ4_XS - 8.65 t/s, Unzensiert Fallback)",
           "limit": {
             "context": 32768,
             "output": 8192
@@ -80,13 +76,38 @@
     },
     "strata": {
       "npm": "@ai-sdk/openai-compatible",
-      "name": "Local Strata HIP (Qwen3.8-Flash-Next 125B Port 8080)",
+      "name": "Local Strata HIP On-Demand (Port 8080)",
       "options": {
         "baseURL": "http://127.0.0.1:8080/v1"
       },
       "models": {
+        "qwen4-35b-a3b": {
+          "name": "2. Strata: Qwen4 35B-A3B Balanced (Strata Pack + PLE Q8_0 + MTP + Engram, 128k–1M Ctx)",
+          "modalities": { "input": ["text", "image"], "output": ["text"] },
+	  "limit": {
+            "context": 131072,
+            "input": 114688,
+            "output": 16384
+          }
+        },
+        "inkling-2-mini": {
+          "name": "3. Strata: Inkling 2 Mini (SQ-20 + DFlash2, 26.4B 3x-Looped MoE, SWE 79.2%, 128k Ctx)",
+          "limit": {
+            "context": 131072,
+            "input": 114688,
+            "output": 16384
+          }
+        },
         "strata": {
-          "name": "Qwen 3.8 Flash-Next 125B Hard Mode (IQ3_S Strata HIP - ~45-80 t/s, LCB v6 91.9%, 128k Ctx)",
+          "name": "Qwen 3.8 Flash-Next 125B Hard Mode (UD-IQ4_XS + DFlash2 - 57.0 t/s, 128k Ctx)",
+          "limit": {
+            "context": 131072,
+            "input": 114688,
+            "output": 16384
+          }
+        },
+        "qwen3.8-flash-next": {
+          "name": "1. Strata: Qwen 3.8 Flash-Next 125B (UD-IQ4_XS + DFlash2 + Vision - 57.0 t/s, 128k Ctx)",
           "limit": {
             "context": 131072,
             "input": 114688,
@@ -103,7 +124,7 @@
       },
       "models": {
         "llama3.3-70b-abliterated-speculative": {
-          "name": "Llama 3.3 70B Abliterated Speculative (30.0 t/s Unzensiert + 1B Draft - 32k VRAM)",
+          "name": "Llama 3.3 70B Abliterated Speculative (16.7 t/s Unzensiert + 1B Draft - 32k VRAM)",
           "limit": {
             "context": 32768,
             "output": 8192
@@ -114,7 +135,41 @@
   },
   "permission": {
     "edit": "ask",
-    "bash": "ask",
+    "bash": {
+      "*": "ask",
+      "ls*": "allow",
+      "pwd": "allow",
+      "tree*": "allow",
+      "find *": "allow",
+      "stat *": "allow",
+      "file *": "allow",
+      "wc *": "allow",
+      "du *": "allow",
+      "df *": "allow",
+      "cat *": "allow",
+      "head *": "allow",
+      "tail *": "allow",
+      "grep *": "allow",
+      "rg *": "allow",
+      "jq *": "allow",
+      "git status*": "allow",
+      "git diff*": "allow",
+      "git log*": "allow",
+      "git show*": "allow",
+      "git branch": "allow",
+      "git branch -a*": "allow",
+      "git branch -v*": "allow",
+      "git rev-parse*": "allow",
+      "which *": "allow",
+      "whereis *": "allow",
+      "echo *": "allow",
+      "uname*": "allow",
+      "id": "allow",
+      "whoami": "allow",
+      "date*": "allow",
+      "ps *": "allow",
+      "rm -rf*": "ask"
+    },
     "webfetch": "deny"
   },
   "command": {
@@ -148,6 +203,22 @@
     "gehirn": {
       "description": "Durchsucht das 3-stufige Obsidian-Gehirn (Ebene 3 hat 3.5x Priorität)",
       "template": "Nutze das MCP-Tool brain_search aus obsidian-twin für \"$ARGUMENTS\" und fasse die Treffer unter Nennung der Gehirn-Ebene (1, 2 oder 3) und der [[WikiLinks]] zusammen."
+    },
+    "sandbox": {
+      "description": "Python-Code sicher in der isolierten Zero-Internet-Sandbox ausführen",
+      "template": "Löse oder teste folgende Aufgabe mit Python in der isolierten Sandbox über das MCP-Tool sandbox_run_python und zeige Ergebnis sowie Laufzeit: $ARGUMENTS"
+    },
+    "cad": {
+      "description": "Maßhaltiges 3D-Druck-Bauteil als OpenSCAD (.scad -> .stl) konstruieren und kompilieren",
+      "template": "Entwirf sauberen parametrischen OpenSCAD-Code (Maße in mm, $fn=48) für folgendes Bauteil und kompiliere ihn sofort mit dem MCP-Tool openscad_compile_stl in eine .stl-Datei: $ARGUMENTS"
+    },
+    "blender": {
+      "description": "3D-Szene in Blender über BlenderMCP (:9876) erstellen, ändern oder als .glb exportieren",
+      "template": "Prüfe zuerst die Szene mit blender_get_scene_info und setze dann folgenden 3D-Wunsch in Blender über blender_execute_code (und optional blender_export_glb) um: $ARGUMENTS"
+    },
+    "3d": {
+      "description": "Status von ComfyUI Hunyuan3D 2.1 prüfen und W7800-VRAM für 3D-Mesh-Generierung vorbereiten",
+      "template": "Prüfe den Status der lokalen 3D-Pipeline mit hunyuan3d_status und bereite bei Bedarf den VRAM über hunyuan3d_prepare_vram vor: $ARGUMENTS"
     }
   },
   "mcp": {
@@ -164,7 +235,7 @@
         "--headless",
         "--no-sandbox"
       ],
-      "enabled": true,
+      "enabled": false,
       "timeout": 120000
     },
     "local-searxng": {
@@ -190,6 +261,42 @@
       "command": [
         "python3",
         "/home/clemi/Projekte/LLM/digital-twin-memory/scripts/mcp_obsidian_twin.py"
+      ],
+      "enabled": true,
+      "timeout": 30000
+    },
+    "python-sandbox": {
+      "type": "local",
+      "command": [
+        "python3",
+        "/home/clemi/Projekte/LLM/agent-cli/scripts/mcp_sandbox_bridge.py"
+      ],
+      "enabled": true,
+      "timeout": 65000
+    },
+    "openscad": {
+      "type": "local",
+      "command": [
+        "python3",
+        "/home/clemi/Projekte/LLM/agent-cli/scripts/mcp_openscad_bridge.py"
+      ],
+      "enabled": true,
+      "timeout": 95000
+    },
+    "blender": {
+      "type": "local",
+      "command": [
+        "python3",
+        "/home/clemi/Projekte/LLM/agent-cli/scripts/mcp_blender_bridge.py"
+      ],
+      "enabled": true,
+      "timeout": 95000
+    },
+    "hunyuan3d": {
+      "type": "local",
+      "command": [
+        "python3",
+        "/home/clemi/Projekte/LLM/agent-cli/scripts/mcp_hunyuan3d_bridge.py"
       ],
       "enabled": true,
       "timeout": 30000

@@ -74,7 +74,7 @@ def seed_defaults(force: bool = False) -> None:
                 "hardware-w7800",
                 "system",
                 "global",
-                "AMD Radeon PRO W7800 mit 48 GB GDDR6 VRAM (Netto ~44,4 GiB, Sicherheitsgrenze <= 41 GiB VRAM). ROCm 6.4 nativ, 128 GB System-RAM.",
+                "AMD Radeon PRO W7800 48GB (gfx1100/ROCm 6.4), Netto 44,98 GiB VRAM (Sicherheitsgrenze <= 41 GiB, >= 4 GiB für Wayland frei). 64 GB System-RAM, ~36,7 GB NVMe-Swap.",
                 now,
             ),
             (
@@ -95,7 +95,7 @@ def seed_defaults(force: bool = False) -> None:
                 "kontext-matrix",
                 "architektur",
                 "agent-cli",
-                "Maximierte 100%-VRAM Default-Kontexte: Modus 1 (qwen3-coder-quality Q8) = 64k | Modus 2 (qwen3-coder-speed Q4) = 128k | Modus 3 (qwen3.8-35b-distill Q6) = 96k | Modus 4/5 (70B/72B Speculative) = 32k.",
+                "Maximierte 100%-VRAM Default-Kontexte: Modus 1 (strata/qwen4-35b-a3b) = 131k | Modus 2 (strata/inkling-2-mini SQv2-20) = 131k | Modus 3 (ollama/qwen3-coder-speed Q4_K_M) = 64k | Modus 4 (ollama/qwen3_coder14b_16K Q5_K_M) = 40k | Modus 5 (strata/qwen3.8-flash-next 125B IQ4_XS) = 131k | Modus 6 (llama-speedup 70B speculative) = 32k.",
                 now,
             ),
             (

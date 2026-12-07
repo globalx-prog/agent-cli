@@ -134,23 +134,32 @@ echo "======================================================================"
 echo "💻🔥 LAPTOP LOKAL-PROJEKT + REMOTE AMD W7800 (48 GB VRAM)"
 echo "📂 Aktuelles Laptop-Projekt: ${WORK_DIR}"
 echo "======================================================================"
-echo "  1) 💻 Coding Quality 64k   -> ollama/qwen3-coder-quality (Q8_0 | 62.7 t/s | 64k Ctx)"
-echo "  2) ⚡ Coding Speed 128k    -> ollama/qwen3-coder-speed   (Q4_K | 80.6 t/s | 128k Ctx!)"
-echo "  3) 🧠 Allround Distill 96k -> ollama/qwen3.8-35b-distill (Q6_K | 66.6 t/s | 96k Ctx)"
-echo "  4) 👑 72B Speculative 32k  -> llama-speedup/qwen2.5-72b-speculative (33.6 t/s | Port 5002)"
-echo "  5) 🔓 70B Unzensiert 32k   -> llama-speedup/llama3.3-70b-abliterated-speculative (Port 5002)"
+echo "  1) 👑 Qwen4 Allround 131k   -> strata/qwen4-35b-a3b (Strata :8080 | Balanced | Multimodal)"
+echo "  2) 🔁 Inkling Repo-Fix 131k -> strata/inkling-2-mini (Strata :8080 | SQv2-20 | Vision)"
+echo "  3) 🚀 Parallel Speed        -> ollama/qwen3-coder-speed (Q4_K | 74,6 t/s | 20,8 GB @32k)"
+echo "  4) 🧨 Strata Basis Flash 125B-> strata/qwen3.8-flash-next (IQ4_XS | 54,0 t/s | nur mit Tunnel)"
+echo "  5) 🔓 70B Speculative 32k   -> llama-speedup/llama3.3-70b-abliterated-speculative (16,7 t/s | Port 5002)"
 read -rp "Modus wählen [1-5, Enter=1]: " mchoice
 
 case "${mchoice:-1}" in
-    1) set_laptop_model "ollama/qwen3-coder-quality" ;;
-    2) set_laptop_model "ollama/qwen3-coder-speed" ;;
-    3) set_laptop_model "ollama/qwen3.8-35b-distill" ;;
+    1)
+        ssh "clemi@${CLEMI_HOST}" "/home/clemi/Projekte/LLM/agent-cli/scripts/free_agent_vram.sh --for-strata" >/dev/null 2>&1 || true
+        set_laptop_model "strata/qwen4-35b-a3b"
+        ;;
+    2)
+        ssh "clemi@${CLEMI_HOST}" "/home/clemi/Projekte/LLM/agent-cli/scripts/free_agent_vram.sh --for-strata" >/dev/null 2>&1 || true
+        set_laptop_model "strata/inkling-2-mini"
+        ;;
+    3)
+        ssh "clemi@${CLEMI_HOST}" "/home/clemi/Projekte/LLM/agent-cli/scripts/free_agent_vram.sh --for-ollama" >/dev/null 2>&1 || true
+        set_laptop_model "ollama/qwen3-coder-speed"
+        ;;
     4)
-        ssh "clemi@${CLEMI_HOST}" "/home/clemi/Projekte/LLM/agent-cli/scripts/free_agent_vram.sh --only-ollama" >/dev/null 2>&1 || true
-        set_laptop_model "llama-speedup/qwen2.5-72b-speculative"
+        ssh "clemi@${CLEMI_HOST}" "/home/clemi/Projekte/LLM/agent-cli/scripts/free_agent_vram.sh --for-strata" >/dev/null 2>&1 || true
+        set_laptop_model "strata/qwen3.8-flash-next"
         ;;
     5)
-        ssh "clemi@${CLEMI_HOST}" "/home/clemi/Projekte/LLM/agent-cli/scripts/free_agent_vram.sh --only-ollama" >/dev/null 2>&1 || true
+        ssh "clemi@${CLEMI_HOST}" "/home/clemi/Projekte/LLM/agent-cli/scripts/free_agent_vram.sh --for-speedup" >/dev/null 2>&1 || true
         set_laptop_model "llama-speedup/llama3.3-70b-abliterated-speculative"
         ;;
 esac

@@ -1,37 +1,35 @@
 #!/usr/bin/env bash
 set -eo pipefail
 
-export PATH="${HOME}/.opencode/bin:${HOME}/.local/bin:${PATH}"
+# ==============================================================================
+# 📊 System- & Agenten-Status Dashboard (W7800 48 GB)
+# ==============================================================================
 
-# ==============================================================================
-# 📊 Status-Dashboard für Multi-Agent CLI Stack (AMD Radeon PRO W7800 48 GB)
-# ==============================================================================
+export PATH="${HOME}/.local/bin:${HOME}/.opencode/bin:${PATH}"
 
 echo "======================================================================"
 echo "🧠 Multi-Agent CLI Status: clemi-pc (AMD Radeon PRO W7800 48 GB)"
 echo "======================================================================"
 
-# 1. Hardware & Thermik via zentralem gpu-status.sh
+# 1. GPU & Lüfter Status
 echo -e "\n[1] AMD Radeon PRO W7800 Hardware, Lüfter & Power-Limit:"
-if [ -x "/home/clemi/Projekte/LLM/scripts/gpu-status.sh" ]; then
-    /home/clemi/Projekte/LLM/scripts/gpu-status.sh
-elif command -v rocm-smi &>/dev/null; then
-    rocm-smi --showmeminfo vram --showuse
+if [ -f "/home/clemi/Projekte/LLM/scripts/gpu-fan-control.sh" ]; then
+    /home/clemi/Projekte/LLM/scripts/gpu-fan-control.sh status 2>/dev/null || echo "Fehler beim Abruf der Lüftersteuerung."
 else
-    echo "⚠️ Keine GPU-Diagnosetools gefunden."
+    echo "gpu-fan-control.sh nicht gefunden."
 fi
 
-# 2. Inferenz- & Such-Dienste
+# 2. Lokale Ports & Dienste
 echo -e "\n[2] Lokale Dienste & Ports:"
 echo -n "• Ollama (11434):                  "
-if ss -lntp 2>/dev/null | grep -q ":11434"; then
+if curl -s -m 2 http://127.0.0.1:11434/api/tags >/dev/null 2>&1 || systemctl is-active ollama 2>/dev/null | grep -q "active"; then
     echo "✅ ONLINE"
 else
     echo "❌ OFFLINE (sudo systemctl start ollama)"
 fi
 
-echo -n "• llama-speedup Speculative (5002):"
-if ss -lntp 2>/dev/null | grep -q ":5002"; then
+echo -n "• llama-speedup Speculative (5002): "
+if curl -s -m 2 http://127.0.0.1:5002/running >/dev/null 2>&1; then
     RUNNING_SPEC=$(curl -s -m 2 http://127.0.0.1:5002/running 2>/dev/null | tr -d '\n' || echo "Bereit")
     echo " ✅ ONLINE (${RUNNING_SPEC:-Kein Modell geladen})"
 else
@@ -39,14 +37,14 @@ else
 fi
 
 echo -n "• SearXNG Privatsuche (8081):      "
-if ss -lntp 2>/dev/null | grep -q ":8081"; then
+if ss -lntp 2>/dev/null | grep -q ":8081" || curl -s -m 2 http://127.0.0.1:8081 >/dev/null 2>&1; then
     echo "✅ ONLINE (Docker ai-network)"
 else
     echo "❌ OFFLINE"
 fi
 
 echo -n "• Open WebUI (3000):               "
-if ss -lntp 2>/dev/null | grep -q ":3000"; then
+if ss -lntp 2>/dev/null | grep -q ":3000" || curl -s -m 2 http://127.0.0.1:3000 >/dev/null 2>&1; then
     echo "✅ ONLINE"
 else
     echo "⚪ OFFLINE"
@@ -56,18 +54,20 @@ fi
 echo -e "\n[3] Aktuell im VRAM geladene Ollama-Modelle:"
 TS_IP="$(tailscale ip -4 2>/dev/null || echo '127.0.0.1')"
 if command -v ollama &>/dev/null; then
-    OLLAMA_OUT=$(OLLAMA_HOST="http://127.0.0.1:11434" timeout 2 ollama ps 2>/dev/null || OLLAMA_HOST="http://${TS_IP}:11434" timeout 2 ollama ps 2>/dev/null || echo "Keine Verbindung")
+    OLLAMA_OUT=$(OLLAMA_HOST="http://127.0.0.1:11434" timeout 2 ollama ps 2>/dev/null || OLLAMA_HOST="http://${TS_IP}:11434" timeout 2 ollama ps 2>/dev/null || echo "Keine Verbindung oder kein Modell geladen")
     echo "$OLLAMA_OUT"
 fi
 
 # 4. Installierte Agent-CLIs
-echo -e "\n[4] Installierte Agent-Runtimes & MCP:"
+echo -e "\n[4] Installierte Agent-Runtimes & Werkzeuge:"
+echo -n "• Aider CLI:    "
+command -v aider &>/dev/null && echo "✅ Installiert ($(aider --version 2>/dev/null || echo 'ok')) [Default: qwen3-coder-speed]" || echo "❌ Fehlt"
 echo -n "• OpenCode CLI: "
-command -v opencode &>/dev/null && opencode --version 2>/dev/null || echo "Noch nicht installiert (./setup/01-install-cli-tools.sh)"
+command -v opencode &>/dev/null && echo "✅ Installiert ($(opencode --version 2>/dev/null || echo 'ok'))" || echo "❌ Fehlt"
 echo -n "• Goose CLI:    "
-command -v goose &>/dev/null && goose --version 2>/dev/null || echo "Noch nicht installiert (./setup/01-install-cli-tools.sh)"
+command -v goose &>/dev/null && echo "✅ Installiert ($(goose --version 2>/dev/null || echo 'ok'))" || echo "❌ Fehlt"
 echo -n "• Node.js/NPX:  "
-command -v node &>/dev/null && node --version 2>/dev/null || echo "Fehlt"
+command -v node &>/dev/null && echo "✅ $(node --version 2>/dev/null || echo 'ok')" || echo "❌ Fehlt"
 
 # 5. Tailscale & Worktrees
 echo -e "\n[5] Tailscale & Git Worktrees:"

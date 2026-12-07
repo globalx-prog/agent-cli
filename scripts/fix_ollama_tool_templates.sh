@@ -86,22 +86,19 @@ echo "======================================================================"
 echo "🔧 Patche Qwen3-Coder Modelle in Ollama (JSON Tool-Call + History Fix)"
 echo "======================================================================"
 
-for MODEL in "qwen3-coder-quality" "qwen3-coder-speed" "qwen3.8-35b-distill"; do
+for MODEL in "qwen3-coder-speed" "qwen3_coder14b_16K"; do
     if ollama list 2>/dev/null | grep -q "^${MODEL}"; then
-        # Maximierter, 100% VRAM-sicherer Default-Kontext auf der 48 GB W7800 (mit q4_0 KV-Cache):
-        # - qwen3-coder-speed (Q4_K_M, ~18.5 GB Gewichte): 131072 (128k!) -> ~24.5 GB Gesamt-VRAM
-        # - qwen3.8-35b-distill (Q6_K, ~25.5 GB Gewichte): 98304  (96k!)  -> ~33.0 GB Gesamt-VRAM
-        # - qwen3-coder-quality (Q8_0, ~32.0 GB Gewichte): 65536  (64k!)  -> ~35.5 GB Gesamt-VRAM
-        if [ "${MODEL}" = "qwen3-coder-speed" ]; then
-            CTX_SIZE=131072
-            PREDICT_SIZE=16384
-        elif [ "${MODEL}" = "qwen3.8-35b-distill" ]; then
-            CTX_SIZE=98304
-            PREDICT_SIZE=16384
-        else
-            CTX_SIZE=65536
-            PREDICT_SIZE=16384
-        fi
+        # Native Kontextgrenzen der installierten Qwen3-Coder-Familie (48 GB W7800, q4_0 KV-Cache):
+        # - qwen3-coder-speed  (Q4_K_M, ~18,5 GB Gewichte, 30,5B): 262144 (256k nativ, ~27 GB VRAM)
+        # - qwen3_coder14b_16K (Q5_K_M, ~10 GB Gewichte):            40960 (40k nativ)
+        # Hinweis: Die Strata-Basis-Modelle (qwen4-35b-a3b, inkling-2-mini, qwen3.8-flash-next)
+        # laufen über den HIP-On-Demand-Proxy auf :8080 und brauchen KEIN Ollama-Tool-Template.
+        case "${MODEL}" in
+            qwen3-coder-speed)  CTX_SIZE=262144 ;;
+            qwen3_coder14b_16K) CTX_SIZE=40960 ;;
+            *)                  CTX_SIZE=131072 ;;
+        esac
+        PREDICT_SIZE=16384
         echo "▶ Aktualisiere Template & Max-Kontext für '${MODEL}' (num_ctx=${CTX_SIZE}, ohne Neu-Download)..."
         cat << EOF > "${TMP_DIR}/Modelfile.${MODEL}"
 FROM ${MODEL}

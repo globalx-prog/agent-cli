@@ -4,7 +4,7 @@
 provider:
   name: ollama
   host: http://127.0.0.1:11434
-  model: qwen3-coder-quality
+  model: qwen3-coder-speed
   context_length: 32768
   temperature: 0.2
 
@@ -13,7 +13,7 @@ provider:
 # provider:
 #   name: openai_compatible
 #   host: http://127.0.0.1:5002/v1
-#   model: qwen2.5-72b-speculative
+#   model: llama3.3-70b-abliterated-speculative
 
 environment:
   OLLAMA_CONTEXT_LENGTH: "32768"
