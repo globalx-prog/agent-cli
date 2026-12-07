@@ -38,7 +38,7 @@ flowchart TD
 
     subgraph INFER["🔥 5. W7800 GPU- & CPU-INFERENZ-ENGINES"]
         OLLAMA["🦙 Ollama Server (Port 11434 | ROCm 6.4 | Neben-Portfolio)<br/>• Modus 3: qwen3-coder-speed Q4_K_M (64k konfig./262k nativ, 65,9 t/s)<br/>• Modus 4: qwen3_coder14b_16K Q5_K_M (40,9k nativ, ~30,6 t/s)<br/>• qwen2.5vl:7b Vision/OCR (32k) · bge-m3 Embeddings<br/>• llama3.3-70b-abliterated-speed IQ4_XS (32k)"]
-        STRATA["🔥 Strata On-Demand-Proxy (Port 8080 | systemd strata-proxy, 30m Idle-Unload)<br/>• Modus 1: strata/qwen4-35b-a3b (131k, Multimodal, Daily Driver)<br/>• Modus 2: strata/inkling-2-mini (SQv2-20 Looped MoE + Vision, 131k)<br/>• Modus 5: strata/qwen3.8-flash-next 125B IQ4_XS (131k, 54,0 t/s) ≡ Alias strata/strata"]
+        STRATA["🔥 Strata On-Demand-Proxy (Port 8080 | systemd strata-proxy, 30m Idle-Unload)<br/>• Modus 1: strata/qwen4-35b-a3b (131k, Multimodal, Daily Driver)<br/>• Modus 2: strata/inkling-2-mini (SQv2-20 Looped MoE + Vision, 131k)<br/>• Modus 5: strata/qwen3.8-flash-next 125B IQ4_XS (131k, 57,0 t/s) ≡ Alias strata/strata"]
         SPEEDUP["🚀 llama-speedup (Port 5002 | Speculative Decoding)<br/>• Modus 6: Llama 3.3 70B Abliterated + 1B Draft (32k, 16,7 t/s, +78%)"]
         COMFY["🎨 ComfyUI Studio (Port 8188 | ROCm)<br/>• Flux.1 / SDXL / Wan2.1 Video (On-Demand)"]
         VOICE["🎙️ Voice-Stack (CPU INT8 = 0 MB VRAM)<br/>• Faster-Whisper Large-v3-Turbo (Port 8000)<br/>• Piper TTS Thorsten (Port 10200) + Wayland-Diktat"]
