@@ -5,8 +5,8 @@
   "instructions": [
     "/home/clemi/Projekte/LLM/agent-cli/configs/MEMORY.md"
   ],
-  "plugin": [
-    "@johannus22/opencode-tps-meter"
+  "plugins": [
+    "opencode-tps-meter@latest"
   ],
   "agent": {
     "build": {
@@ -271,7 +271,7 @@
         "python3",
         "/home/clemi/Projekte/LLM/agent-cli/scripts/mcp_sandbox_bridge.py"
       ],
-      "enabled": true,
+      "enabled": false,
       "timeout": 65000
     },
     "openscad": {
@@ -280,7 +280,7 @@
         "python3",
         "/home/clemi/Projekte/LLM/agent-cli/scripts/mcp_openscad_bridge.py"
       ],
-      "enabled": true,
+      "enabled": false,
       "timeout": 95000
     },
     "blender": {
@@ -289,7 +289,7 @@
         "python3",
         "/home/clemi/Projekte/LLM/agent-cli/scripts/mcp_blender_bridge.py"
       ],
-      "enabled": true,
+      "enabled": false,
       "timeout": 95000
     },
     "hunyuan3d": {
@@ -298,7 +298,7 @@
         "python3",
         "/home/clemi/Projekte/LLM/agent-cli/scripts/mcp_hunyuan3d_bridge.py"
       ],
-      "enabled": true,
+      "enabled": false,
       "timeout": 30000
     }
   }
